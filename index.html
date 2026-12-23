@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>活剖面：卢浮宫与凡尔赛宫</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="两座宫殿，一刀切开。可以缩放的手绘剖面图，几千个小人在里面过日子。">
+<meta property="og:title" content="活剖面：卢浮宫与凡尔赛宫"><meta property="og:description" content="两座宫殿，一刀切开。可以缩放的手绘剖面图，几千个小人在里面过日子。"><meta property="og:type" content="website"><meta property="og:url" content="https://zhongbintao.github.io/living-palaces/"><meta property="og:image" content="https://zhongbintao.github.io/living-palaces/versailles/thumbs/0.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"LXGW WenKai";src:url(assets/fonts/wenkai.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"ZCOOL XiaoWei";src:url(assets/fonts/xiaowei.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IM Fell English SC";src:url(assets/fonts/fell.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#38271d;--rust:#9c402a}*{box-sizing:border-box}
+body{margin:0;background:#f1e7d0;color:var(--ink);font:18px/1.7 "LXGW WenKai","Kaiti SC",KaiTi,serif}
+main{max-width:1240px;margin:auto;padding:clamp(28px,6vw,72px) max(20px,env(safe-area-inset-left)) 48px}
+header{text-align:center;margin-bottom:clamp(28px,5vw,56px)}.fr{font:22px/1.2 "IM Fell English SC",serif;color:var(--rust);margin:0}
+h1,h2{font-family:"ZCOOL XiaoWei","Songti SC",serif;font-weight:400}h1{font-size:clamp(50px,11vw,120px);line-height:1.08;margin:8px 0 12px}.lead{margin:0;font-size:clamp(18px,2.4vw,24px);text-wrap:balance}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,44px)}
+.pal{display:block;color:inherit;text-decoration:none;background:#f8f0dd;border:1.5px solid var(--ink);border-radius:3px 9px 4px 8px/8px 3px 9px 4px;padding:12px;box-shadow:5px 6px 0 #6b4a3530;transition:transform .2s,box-shadow .2s}
+.pal:hover{transform:translate(-2px,-3px);box-shadow:8px 10px 0 #6b4a3538}.pal:focus-visible,a:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+.pal img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 12%;border:1.2px solid var(--ink)}
+.pal h2{font-size:clamp(34px,4vw,46px);line-height:1.2;margin:16px 6px 2px}.pal p{margin:0 6px 10px}
+footer{margin-top:48px;border-top:4px double var(--ink);padding-top:16px;font-size:16px}a{color:var(--rust)}
+@media(prefers-reduced-motion:reduce){.pal{transition:none}}
+</style></head><body><main>
+<header><p class="fr" lang="fr">Deux palais, coupés en deux</p><h1>活剖面</h1><p class="lead">两座宫殿，一刀切开。放大，再放大，里面的人都在过自己的日子。</p></header>
+<div class="two">
+<a class="pal" href="louvre/"><img src="louvre/thumbs/0.jpg" alt="卢浮宫的手绘剖面图" width="1200" height="860"><h2>卢浮宫</h2><p>先是要塞，再是王宫，后来成了博物馆。八百年叠在同一块地上。</p></a>
+<a class="pal" href="versailles/"><img src="versailles/thumbs/0.jpg" alt="凡尔赛宫的手绘剖面图" width="1200" height="760"><h2>凡尔赛宫</h2><p>镜厅、暗梯、水管和厨房。1682 年，国王从卢浮宫搬到了这里。</p></a>
+</div>
+<footer>手绘风格的互动图纸，全部用代码画成。<a href="https://github.com/ZhongBintao/living-palaces">源代码与授权说明</a></footer>
+</main></body></html>
