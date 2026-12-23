@@ -42,7 +42,7 @@ class Pen {
   oval(x, y, a, b, col, w = 1, o) { this.c.beginPath(); this.c.ellipse(x, y, a, b, 0, 0, TAU); this.fill(col, w, o); }
   grad(x, y, w, h, stops, horiz) { const g = horiz ? this.c.createLinearGradient(x, 0, x + w, 0) : this.c.createLinearGradient(0, y, 0, y + h); stops.forEach(([t, c]) => g.addColorStop(t, c)); this.c.fillStyle = g; this.c.fillRect(x, y, w, h); }
   // 排线阴影
-  hatch(x, y, w, h, a = .3, gap = 6, dir = 1) { if (this.live || Math.min(w, h) * this.px < 5) return; const c = this.c, g = gap / this.px; if ((w + h) / g > 420) return; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.beginPath(); for (let i = -h + (hash(x * 9, y * 9) * g); i < w; i += g) { const j = (hash(i * 31, x) - .5) * g * .5; if (dir > 0) { c.moveTo(x + i + j, y); c.lineTo(x + i + h, y + h); } else { c.moveTo(x + i + j, y + h); c.lineTo(x + i + h, y); } } c.globalAlpha *= a; this.ink(.62); c.restore(); }
+  hatch(x, y, w, h, a = .3, gap = 6, dir = 1) { if (this.live || Math.min(w, h) * this.px < 5) return; const c = this.c, g = gap / this.px; let i0 = -h + hash(x * 9, y * 9) * g, i1 = w; if ((w + h) / g > 420) { const T = c.getTransform(), W = c.canvas.width, H = c.canvas.height; if (Math.abs(T.b) > 1e-6 || !T.a || !T.d) return; const X = [-T.e / T.a, (W - T.e) / T.a].sort((a, b) => a - b), Y = [-T.f / T.d, (H - T.f) / T.d].sort((a, b) => a - b), y0 = clamp(Y[0], y, y + h) - y, y1 = clamp(Y[1], y, y + h) - y, lo = dir > 0 ? X[0] - x - y1 : X[0] - x - (h - y0), hi = dir > 0 ? X[1] - x - y0 : X[1] - x - (h - y1); i0 += Math.max(0, Math.floor((lo - i0) / g)) * g; i1 = Math.min(w, hi); if ((i1 - i0) / g > 900) return; } c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.beginPath(); for (let i = i0; i < i1; i += g) { const j = (hash(i * 31, x) - .5) * g * .5; if (dir > 0) { c.moveTo(x + i + j, y); c.lineTo(x + i + h, y + h); } else { c.moveTo(x + i + j, y + h); c.lineTo(x + i + h, y); } } c.globalAlpha *= a; this.ink(.62); c.restore(); }
   hatchPoly(p, a = .3, gap = 6, dir = 1) { const xs = p.filter((_, i) => !(i % 2)), ys = p.filter((_, i) => i % 2), x = Math.min(...xs), y = Math.min(...ys); this.c.save(); this.c.beginPath(); this.trace(p); this.c.clip(); this.hatch(x, y, Math.max(...xs) - x, Math.max(...ys) - y, a, gap, dir); this.c.restore(); }
   // 剖切面：深色涂底、斜排线、粗轮廓
   cut(p, kind = 'stone') {
@@ -77,7 +77,7 @@ function grainTile() {
 class Sheet {
   constructor(cv, scene) {
     this.cv = cv; this.c = cv.getContext('2d'); this.S = scene; this.items = []; this.cam = { x: 0, y: 0, z: 3 }; this.to = null; this.t = 0; this.speed = 1; this.pen = new Pen(this.c); this.live = new Pen(this.c); this.live.live = true;
-    this.front = null; this.job = null; this.grain = grainTile(); this.dirty = true; this.stamp = 0; this.last = 0; this.on = false; this.night = 0; this.follow = null; this.moved = 0;
+    this.front = null; this.job = null; this.grain = grainTile(); this.dirty = true; this.stamp = 0; this.last = 0; this.on = false; this.night = 0; this.follow = null; this.moved = 0; this.maxZ = 6000;
   }
   add(x0, y0, x1, y1, minPx, fn) { this.items.push({ b: [x0, y0, x1, y1], m: minPx, fn }); }
   resize() { const d = Math.min(devicePixelRatio || 1, 2), w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || !h) return; if (this.w === w && this.h === h && this.d === d) return; this.w = w; this.h = h; this.d = d; this.cv.width = w * d; this.cv.height = h * d; this.dirty = true; this.minZ = Math.min(w / 540, h / 425) * .9; }
@@ -91,8 +91,8 @@ class Sheet {
   }
   finish() { this.start(); this.work(1e9); }
   fly(x, y, w, sec = 1.5) { this.follow = null; const z = this.zFor(w); if (this.calm) sec = 0; if (!sec) { Object.assign(this.cam, { x, y, z }); this.to = null; this.dirty = true; } else this.to = { a: { ...this.cam }, b: { x, y, z }, k: 0, sec }; this.wake(); }
-  zFor(w) { return clamp(Math.min(this.w / w, this.h / (w * .56)), this.minZ, 170); }
-  zoom(f, sx = this.w / 2, sy = this.h / 2) { const c = this.cam, z = clamp(c.z * f, this.minZ, 170), wx = c.x + (sx - this.w / 2) / c.z, wy = c.y - (sy - this.h / 2) / c.z; this.to = null; if (this.follow) { c.z = z; this.fz = z; } else { c.x = wx - (sx - this.w / 2) / z; c.y = wy + (sy - this.h / 2) / z; c.z = z; this.bound(); } this.touch(); }
+  zFor(w) { return clamp(Math.min(this.w / w, this.h / (w * .56)), this.minZ, this.maxZ); }
+  zoom(f, sx = this.w / 2, sy = this.h / 2) { const c = this.cam, z = clamp(c.z * f, this.minZ, this.maxZ), wx = c.x + (sx - this.w / 2) / c.z, wy = c.y - (sy - this.h / 2) / c.z; this.to = null; if (this.follow) { c.z = z; this.fz = z; } else { c.x = wx - (sx - this.w / 2) / z; c.y = wy + (sy - this.h / 2) / z; c.z = z; this.bound(); } this.touch(); }
   bound() { const c = this.cam; c.x = clamp(c.x, -320, 212); c.y = clamp(c.y, -346, 66); }
   touch() { this.moved = performance.now(); this.wake(); }
   world(sx, sy) { return [this.cam.x + (sx - this.w / 2) / this.cam.z, this.cam.y - (sy - this.h / 2) / this.cam.z]; }

@@ -91,8 +91,8 @@ class Sheet {
   }
   finish() { this.start(); this.work(1e9); }
   fly(x, y, w, sec = 1.5) { this.follow = null; const z = this.zFor(w); if (this.calm) sec = 0; if (!sec) { Object.assign(this.cam, { x, y, z }); this.to = null; this.dirty = true; } else this.to = { a: { ...this.cam }, b: { x, y, z }, k: 0, sec }; this.wake(); }
-  zFor(w) { return clamp(Math.min(this.w / w, this.h / (w * .56)), this.minZ, 170); }
-  zoom(f, sx = this.w / 2, sy = this.h / 2) { const c = this.cam, z = clamp(c.z * f, this.minZ, 170), wx = c.x + (sx - this.w / 2) / c.z, wy = c.y - (sy - this.h / 2) / c.z; this.to = null; if (this.follow) { c.z = z; this.fz = z; } else { c.x = wx - (sx - this.w / 2) / z; c.y = wy + (sy - this.h / 2) / z; c.z = z; this.bound(); } this.touch(); }
+  zFor(w) { return clamp(Math.min(this.w / w, this.h / (w * .56)), this.minZ, 4200); }
+  zoom(f, sx = this.w / 2, sy = this.h / 2) { const c = this.cam, z = clamp(c.z * f, this.minZ, 4200), wx = c.x + (sx - this.w / 2) / c.z, wy = c.y - (sy - this.h / 2) / c.z; this.to = null; if (this.follow) { c.z = z; this.fz = z; } else { c.x = wx - (sx - this.w / 2) / z; c.y = wy + (sy - this.h / 2) / z; c.z = z; this.bound(); } this.touch(); }
   bound() { const c = this.cam; c.x = clamp(c.x, -430, 245); c.y = clamp(c.y, -304, 72); }
   touch() { this.moved = performance.now(); this.wake(); }
   world(sx, sy) { return [this.cam.x + (sx - this.w / 2) / this.cam.z, this.cam.y - (sy - this.h / 2) / this.cam.z]; }
