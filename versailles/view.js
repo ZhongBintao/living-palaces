@@ -1,4 +1,4 @@
-/* 镜头、图层缓存与手势。两座宫殿共用同一份，改一处要同步另一处。
+/* 镜头、图层缓存与手势。各座景点共用同一份，改一处要同步另一处。
    触控板：双指滑动 = 平移（沿用系统自带的惯性），捏合 = 缩放，两者可以交替进行。鼠标：拖动 = 平移，滚轮 = 缩放。触屏：单指平移，双指缩放。 */
 const hands = (() => {
 const MARGIN = 1.3, MAXPX = 9e6, now = () => performance.now();
@@ -25,7 +25,7 @@ Object.assign(Sheet.prototype, {
   },
   start() { this.job = this.layer(this.aim(), this.w * MARGIN, this.h * MARGIN, this.d, this.spare); this.job.to = this.to; this.spare = null; this.dirty = false; },
   work(ms) { const j = this.job; if (!this.run(j, ms)) return; if (this.prev) this.spare = this.prev.cv; this.prev = this.front; this.front = j; this.job = null; j.born = now(); j.fade = !this.prev || this.calm ? 0 : this.prev.skin !== j.skin ? 1300 : 130; },
-  finish() { this.start(); this.work(1e9); this.front.fade = 0; },
+  finish() { this.start(); this.work(1e9); this.front.fade = 0; if (!this.base) { const b = this.underlay(); this.run(b, 1e9); this.base = b; this.baseJob = null; } }, // 打开时就把底图备好，一进来就飞也不露白纸
   // 下一张画在哪里：飞行时直接画目的地，滑动时往前多画一点
   aim() { const c = this.cam, T = this.to; if (T) return T.b; const m = (MARGIN - 1) / 2 * .75, v = this.v; return v ? { x: c.x + near(v[0] * .22, -this.w * m, this.w * m) / c.z, y: c.y + near(v[1] * .22, -this.h * m, this.h * m) / c.z, z: c.z } : c; },
   covers(f) { const c = this.cam, e = 1 / c.z; return Math.abs(c.x - f.cam.x) + this.w / 2 / c.z <= f.W / 2 / f.cam.z + e && Math.abs(c.y - f.cam.y) + this.h / 2 / c.z <= f.H / 2 / f.cam.z + e; },
