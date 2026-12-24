@@ -54,7 +54,9 @@ class Pen {
   }
   img(name, x, y, w, h, flip) { const i = ART[name]; if (!i || !i.complete || !i.naturalWidth) return; const c = this.c; c.save(); c.translate(x + (flip ? w : 0), y + h); c.scale(flip ? -1 : 1, -1); c.drawImage(i, 0, 0, w, h); c.restore(); }
   // 文字：size 为米；太小不画
-  text(s, x, y, size, o = {}) {
+  // 百合花徽：字体子集里没有，直接画
+  lily(x, y, h, col) { const c = this.c; c.save(); c.translate(x, y); c.scale(h, h); c.beginPath(); c.moveTo(0, .52); c.quadraticCurveTo(.24, .16, 0, -.42); c.quadraticCurveTo(-.24, .16, 0, .52); for (const e of [-1, 1]) { c.moveTo(e * .06, -.12); c.bezierCurveTo(e * .1, .3, e * .5, .42, e * .46, .04); c.bezierCurveTo(e * .34, .16, e * .24, .02, e * .14, -.34); c.closePath(); } c.rect(-.28, -.16, .56, .09); c.fillStyle = col; c.fill(); c.restore(); }
+  text(s, x, y, size, o = {}) { if (s === '⚜') return this.lily(x, y, size, o.col || '#c79a45');
     let p = size * this.px; if (p < (o.min || 5)) return; if (o.max && p > o.max) p = o.max; const c = this.c; c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.scale(1 / this.px, -1 / this.px);
     c.font = `${p}px ${o.f === 'd' ? F.d : o.f === 'l' ? F.l : F.t}`; c.textAlign = o.al || 'center'; c.textBaseline = 'middle'; if (o.halo) { c.lineWidth = p * .28; c.strokeStyle = o.halo === true ? 'rgba(241,231,208,.86)' : o.halo; c.lineJoin = 'round'; c.strokeText(s, 0, 0); } c.fillStyle = o.col || INK; if (o.a) c.globalAlpha *= o.a; c.fillText(s, 0, 0); c.restore();
   }
