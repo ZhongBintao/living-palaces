@@ -79,41 +79,8 @@ function grainTile() {
 class Sheet {
   constructor(cv, scene) {
     this.cv = cv; this.c = cv.getContext('2d'); this.S = scene; this.items = []; this.cam = { x: 0, y: 0, z: 3 }; this.to = null; this.t = 0; this.speed = 1; this.pen = new Pen(this.c); this.live = new Pen(this.c); this.live.live = true;
-    this.front = null; this.job = null; this.grain = grainTile(); this.dirty = true; this.stamp = 0; this.last = 0; this.on = false; this.night = 0; this.follow = null; this.moved = 0; this.maxZ = 6000;
+    this.front = this.prev = this.base = this.job = null; this.grain = grainTile(); this.dirty = true; this.last = 0; this.on = false; this.night = 0; this.follow = null; this.moved = 0; this.skin = 0; this.maxZ = 6000; this.box = [-320, -346, 212, 66]; // box：镜头中心能到的范围
   }
   add(x0, y0, x1, y1, minPx, fn) { this.items.push({ b: [x0, y0, x1, y1], m: minPx, fn }); }
-  resize() { const d = Math.min(devicePixelRatio || 1, 2), w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || !h) return; if (this.w === w && this.h === h && this.d === d) return; this.w = w; this.h = h; this.d = d; this.cv.width = w * d; this.cv.height = h * d; this.dirty = true; this.minZ = Math.min(w / 540, h / 425) * .9; }
-  // 静态图层：在离屏画布上按时间片绘制，完成后一次替换
-  start() { const m = 1.24, W = Math.ceil(this.w * m), H = Math.ceil(this.h * m), cv = this.spare && this.spare.width === W * this.d && this.spare.height === H * this.d ? this.spare : Object.assign(document.createElement('canvas'), { width: W * this.d, height: H * this.d }); this.spare = null; const c = cv.getContext('2d'), p = new Pen(c); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = PAPER; c.fillRect(0, 0, cv.width, cv.height); const tgt = this.aim(); p.begin({ ...tgt }, W, H, this.d); this.job = { cv, p, i: 0, cam: { ...tgt }, W, H }; this.dirty = false; }
-  aim() { return this.cam; }
-  work(ms) {
-    const j = this.job, end = performance.now() + ms; while (j.i < this.items.length) { const it = this.items[j.i++], b = it.b; if (j.p.px >= it.m && j.p.sees(b[0], b[1], b[2], b[3])) { j.p.c.save(); it.fn(j.p); j.p.c.restore(); if (performance.now() > end) return; } }
-    const c = j.p.c; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; const pat = c.createPattern(this.grain, 'repeat'), ox = (j.W / 2 - j.cam.x * j.cam.z) * this.d, oy = (j.H / 2 + j.cam.y * j.cam.z) * this.d; pat.setTransform(new DOMMatrix([this.d, 0, 0, this.d, ox % (512 * this.d), oy % (512 * this.d)])); c.fillStyle = pat; c.fillRect(0, 0, j.cv.width, j.cv.height); c.globalCompositeOperation = 'source-over';
-    this.spare = this.front && this.front.cv; this.front = j; this.job = null;
-  }
-  finish() { this.start(); this.work(1e9); }
-  fly(x, y, w, sec = 1.5) { this.follow = null; const z = this.zFor(w); if (this.calm) sec = 0; if (!sec) { Object.assign(this.cam, { x, y, z }); this.to = null; this.dirty = true; } else this.to = { a: { ...this.cam }, b: { x, y, z }, k: 0, sec }; this.wake(); }
-  zFor(w) { return clamp(Math.min(this.w / w, this.h / (w * .56)), this.minZ, this.maxZ); }
-  zoom(f, sx = this.w / 2, sy = this.h / 2) { const c = this.cam, z = clamp(c.z * f, this.minZ, this.maxZ), wx = c.x + (sx - this.w / 2) / c.z, wy = c.y - (sy - this.h / 2) / c.z; this.to = null; if (this.follow) { c.z = z; this.fz = z; } else { c.x = wx - (sx - this.w / 2) / z; c.y = wy + (sy - this.h / 2) / z; c.z = z; this.bound(); } this.touch(); }
-  bound() { const c = this.cam; c.x = clamp(c.x, -320, 212); c.y = clamp(c.y, -346, 66); }
-  touch() { this.moved = performance.now(); this.wake(); }
-  world(sx, sy) { return [this.cam.x + (sx - this.w / 2) / this.cam.z, this.cam.y - (sy - this.h / 2) / this.cam.z]; }
-  wake() { if (this.on && !this.raf) this.raf = requestAnimationFrame(t => this.tick(t)); }
-  tick(now) {
-    this.raf = 0; const dt = Math.min(.05, (now - this.last) / 1000 || 0); this.last = now; this.step(dt); this.draw(); if (this.onframe) this.onframe();
-    if (this.on && (this.speed || this.to || this.job || this.dirty || now - this.moved < 400)) this.raf = requestAnimationFrame(t => this.tick(t));
-  }
-  step(dt) {
-    const s = dt * this.speed; this.t += s; if (s) this.S.step(s, this.t, this); const c = this.cam;
-    if (this.to) { const T = this.to; T.k = Math.min(1, T.k + dt / T.sec); const e = ease(T.k), za = Math.log(T.a.z), zb = Math.log(T.b.z), d = Math.hypot(T.a.x - T.b.x, T.a.y - T.b.y) * Math.sqrt(T.a.z * T.b.z) / this.w, dip = Math.min(1.5, Math.max(0, d - .8) * .5) * Math.sin(Math.PI * e); c.z = Math.max(this.minZ, Math.exp(lerp(za, zb, e) - dip)); c.x = lerp(T.a.x, T.b.x, e); c.y = lerp(T.a.y, T.b.y, e); this.moved = performance.now(); if (T.k >= 1) this.to = null; }
-    else if (this.follow) { const f = this.follow, k = 1 - Math.exp(-dt * 3.2); c.x += (f.x - c.x) * k; c.y += (f.y + 1 - c.y) * k; if (Math.abs(Math.log(this.fz / c.z)) > .01) { c.z = Math.exp(lerp(Math.log(c.z), Math.log(this.fz), k)); this.moved = performance.now(); } }
-    // 缓存是否过期
-    const f = this.front, still = performance.now() - this.moved > 110; let need = this.dirty || !f; if (f) { const mx = (f.W - this.w) / 2 / c.z, my = (f.H - this.h) / 2 / c.z, same = Math.abs(f.cam.z / c.z - 1) < .002; if (!same && (still || c.z / f.cam.z > 1.7 || c.z / f.cam.z < .72)) need = true; if (Math.abs(c.x - f.cam.x) > mx * .8 || Math.abs(c.y - f.cam.y) > my * .8) need = true; }
-    if (this.job) { const j = this.job; if (Math.abs(Math.log(j.cam.z / c.z)) > .5) this.job = null; else this.work(this.front ? 12 : 60); } if (need && !this.job) { this.start(); this.work(this.front ? 9 : 60); }
-  }
-  draw() {
-    const c = this.c, d = this.d, f = this.front; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = PAPER; c.fillRect(0, 0, this.cv.width, this.cv.height);
-    if (f) { const k = this.cam.z / f.cam.z, x = (this.w / 2 + (f.cam.x - this.cam.x) * this.cam.z - f.W / 2 * k) * d, y = (this.h / 2 - (f.cam.y - this.cam.y) * this.cam.z - f.H / 2 * k) * d; c.imageSmoothingEnabled = Math.abs(k - 1) > .0005; c.drawImage(f.cv, k === 1 ? Math.round(x) : x, k === 1 ? Math.round(y) : y, f.cv.width * k, f.cv.height * k); c.imageSmoothingEnabled = true; }
-    this.live.begin(this.cam, this.w, this.h, d); this.S.live(this.live, this.t, this);
-  }
+  // 缓存、镜头与手势见 view.js
 }

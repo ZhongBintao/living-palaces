@@ -109,14 +109,8 @@ const BLOOM = { s: 1, names: ['春', '夏', '秋', '冬'], ever: 0, vs: typeof L
   /* —— 菜单：四季与时辰 —— */
   ACTIONS.push({ id: 'year', t: '一年，一分钟', on: '季节在换', off: '停在现在', d: '从春天的清晨开始，花开、叶落、下雪，太阳升起又落下四次。', v: VS ? [-95, 8, 190] : [-60, 10, 200], T: 60 });
   const s1 = Life.prototype.step; Life.prototype.step = function (d, t) { s1.call(this, d, t); const a = this.act.year, W = window.palace || window.louvre; if (!W) return; if (a) { if (B.back == null) B.back = [B.s, B.hold]; const u = clamp(a.t / a.T, 0, .9999) * 4, k = Math.floor(u); if (k !== B.s) B.set(k, W.sheet); B.hold = this.clock = lerp(6.3, 20.4, u % 1) * 60; } else if (B.back) { const [k, h] = B.back; B.back = null; B.hold = h; this.clock = h ?? 900; if (k !== B.s) B.set(k, W.sheet); } };
-  // 换季时新旧两张图纸交叠淡出
-  Sheet.prototype.draw = function () {
-    const c = this.c, d = this.d, put = (f, a) => { const k = this.cam.z / f.cam.z, x = (this.w / 2 + (f.cam.x - this.cam.x) * this.cam.z - f.W / 2 * k) * d, y = (this.h / 2 - (f.cam.y - this.cam.y) * this.cam.z - f.H / 2 * k) * d; c.globalAlpha = a; c.imageSmoothingEnabled = Math.abs(k - 1) > .0005; c.drawImage(f.cv, k === 1 ? Math.round(x) : x, k === 1 ? Math.round(y) : y, f.cv.width * k, f.cv.height * k); c.imageSmoothingEnabled = true; c.globalAlpha = 1; };
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = PAPER; c.fillRect(0, 0, this.cv.width, this.cv.height); if (this.front) put(this.front, 1); const o = this.old; if (o) { if (this.front !== o.f) { o.t0 ||= performance.now(); const a = 1 - (performance.now() - o.t0) / 1300; if (this.spare === o.f.cv) this.spare = null; if (a > 0) { put(o.f, a); this.moved = Math.max(this.moved, performance.now() - 300); } else this.old = null; } }
-    this.live.begin(this.cam, this.w, this.h, d); this.S.live(this.live, this.t, this);
-  };
   B.html = L => { const h = L.nightTo ? 22 : B.hour(L); return `<div class="act alm"><h4>四季</h4><div class="seas" role="group" aria-label="季节">${B.names.map((n, i) => `<button class="b" data-sea="${i}" aria-pressed="${i === B.s}">${n}</button>`).join('')}</div><h4>时辰 <small id="hrt">${B.say(h)}</small></h4><input type="range" id="hr" min="6" max="23" step=".25" value="${h.toFixed(2)}" aria-label="一天中的时间"><p>花会开，叶会落，雪会积在屋顶上；拖到傍晚，看夕阳照进屋子。有日期的分图留在它自己的季节里。</p></div>`; };
   B.say = h => `${Math.floor(h)}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
   B.bind = (M, L, sheet) => { const r = M.querySelector('#hr'); if (!r) return; M.querySelectorAll('[data-sea]').forEach(b => b.onclick = e => { e.stopPropagation(); B.set(+b.dataset.sea, sheet); M.querySelectorAll('[data-sea]').forEach(q => q.setAttribute('aria-pressed', q === b)); }); r.oninput = () => { const h = +r.value; B.hold = h * 60; L.clock = h * 60; L.nightTo = h >= 20.6 ? 1 : 0; if (sheet.calm || !sheet.speed) L.night = L.nightTo; M.querySelector('#hrt').textContent = B.say(h); sheet.touch(); }; };
-  B.set = (i, sheet) => { B.s = i; if (sheet.front && !sheet.calm) sheet.old = { f: sheet.front }; sheet.dirty = true; sheet.touch(); };
+  B.set = (i, sheet) => { B.s = i; sheet.skin++; sheet.dirty = true; sheet.touch(); }; // 新旧两张图纸在 view.js 里交叠淡出
 }

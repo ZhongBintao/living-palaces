@@ -6,7 +6,7 @@
 
   function boot() { return ready ||= (async () => {
     await Promise.all([...['"LXGW WenKai"', '"ZCOOL XiaoWei"', '"IM Fell English SC"'].map(f => Promise.race([document.fonts.load('20px ' + f, '凡V'), new Promise(r => setTimeout(r, 4000))]).catch(() => 0))]);
-    sheet = new Sheet(cv, { step: (d, t) => life.step(d, t), live }); sheet.calm = calm; build(sheet); if (calm) sheet.speed = 0; sheet.onframe = frame; window.palace = { sheet, life, live };
+    sheet = new Sheet(cv, { step: (d, t) => life.step(d, t), live }); sheet.calm = calm; build(sheet); if (calm) sheet.speed = 0; sheet.onframe = frame; wire(); window.palace = { sheet, life, live };
   })(); }
   function live(p, t, s) { life.live(p, t, s); if (labels && !life.act.marsh) marks(p); else pins.length = 0; if (here) flag(p, here, t); if (s.follow) { const m = s.follow; p.c.beginPath(); p.c.ellipse(m.x, m.y + .02, .55, .14, 0, 0, TAU); p.ink(1.8, '#a4492f'); } }
   function flag(p, v, t) { const c = p.c, z = p.px, x = v[0], y = v[1], d = Math.min(150, Math.min(sheet.w, sheet.h) * .3) / z, k = 16 / z, b = Math.sin(t * 2) * 2 / z; c.beginPath(); for (const [a, e] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const X = x + a * (d * 1.3 + b), Y = y + e * (d * .8 + b); c.moveTo(X, Y - e * k); c.lineTo(X, Y); c.lineTo(X - a * k, Y); } p.ink(2.6, LINES[line] ? LINES[line].c : '#9c402a'); }
@@ -57,7 +57,7 @@
   function finish(k) { const o = k === 'palace' ? 'museum' : 'palace', L = LINES[k]; stopAuto(); card(`<p class="ln" style="--c:${L.c}"><b>${L.n}</b><span>走完了</span></p><h3>${esc(L.endt)}</h3><p>${esc(L.end)}</p><div class="jump"><button class="b" id="oth" style="--c:${LINES[o].c}">去走${LINES[o].n}</button><button class="b" id="vis">去现场怎么看</button></div>`); $('card').className = 'sheet guide'; tour = -1; here = null; setHash('plate-0'); go(-92, -117, 720); $('oth').onclick = () => step(0, o); $('vis').onclick = () => openMenu('V'); }
   // 平面图：随年份长大。上北下南，长度为示意
   function plan(y, lit = [], col) { const R = PLAN.filter(q => q[5] <= y && y < q[6]); return `<figure class="plan"><svg viewBox="${PLANBOX}" role="img" aria-label="${y} 年的${PLANWORD}平面示意">${R.map(([id, x, a, w, h]) => `<rect x="${x}" y="${a}" width="${w}" height="${h}" fill="${lit.includes(id) ? col : /canal|water|bassin/.test(id) ? '#a9c4c8' : /garden|park/.test(id) ? '#c5cfa9' : '#d8c69e'}" stroke="#38271d" stroke-width="2.4"/>`).join('')}</svg><figcaption>${y} 年的平面，上北下南，示意</figcaption></figure>`; }
-  function follow(m) { stopAuto(); if (tour >= 0) setHash('plate-0'); $('card').className = 'sheet'; here = null; sel = tour = -1; noteShown = thought(m); card(`<h3>${esc(name(m))}</h3><p>${esc(m.star ? m.star.r : '在' + m.area)}</p><p class="think" id="think">${esc(noteShown)}</p><div class="nav"><button class="b" id="who">换一个人</button></div>`); sheet.to = null; sheet.follow = m; sheet.fz = Math.max(sheet.cam.z, small() ? 34 : 42); if (calm) { sheet.cam = { x: m.x, y: m.y + 1, z: sheet.fz }; sheet.follow = null; sheet.dirty = true; } $('who').onclick = () => { const S = life.stars, i = S.indexOf(m), q = S[(i + 1) % S.length]; if (Math.hypot(q.x - m.x, q.y - m.y) > 40) { sheet.cam.x = q.x; sheet.cam.y = q.y + 1; sheet.dirty = true; } follow(q); $('who').focus(); }; sheet.touch(); }
+  function follow(m) { stopAuto(); if (tour >= 0) setHash('plate-0'); $('card').className = 'sheet'; here = null; sel = tour = -1; noteShown = thought(m); card(`<h3>${esc(name(m))}</h3><p>${esc(m.star ? m.star.r : '在' + m.area)}</p><p class="think" id="think">${esc(noteShown)}</p><div class="nav"><button class="b" id="who">换一个人</button></div>`); sheet.to = null; sheet.still(); sheet.flown = performance.now(); sheet.follow = m; sheet.fz = Math.max(sheet.cam.z, small() ? 34 : 42); if (calm) { sheet.cam = { x: m.x, y: m.y + 1, z: sheet.fz }; sheet.follow = null; sheet.dirty = true; } $('who').onclick = () => { const S = life.stars, i = S.indexOf(m), q = S[(i + 1) % S.length]; if (Math.hypot(q.x - m.x, q.y - m.y) > 40) { sheet.cam.x = q.x; sheet.cam.y = q.y + 1; sheet.dirty = true; } follow(q); $('who').focus(); }; sheet.touch(); }
 
   function hideMenu() { menu = null; $('bT').setAttribute('aria-expanded', false); $('menu').hidden = true; $('bA').setAttribute('aria-expanded', false); $('bI').setAttribute('aria-expanded', false); }
   const state = a => a.id === 'night' ? life.nightTo > 0 : a.id === 'rain' ? life.rainTo > 0 : !!life.act[a.id];
@@ -71,14 +71,22 @@
   $('bA').onclick = () => openMenu('A'); $('bI').onclick = () => openMenu('I'); $('bT').onclick = () => openMenu('T'); $('bL').onclick = () => { labels = !labels; $('bL').setAttribute('aria-pressed', labels); sheet.touch(); };
   const fit = () => { hideCard(); small() ? sheet.fly(-30, 94 - sheet.h * 85 / sheet.w, 170) : sheet.fly(-92, -117, 720); }; $('zi').onclick = () => sheet.zoom(1.6); $('zo').onclick = () => sheet.zoom(1 / 1.6); $('zf').onclick = fit;
 
-  // 指针：拖动、惯性从简、双指缩放、点击
-  const P = new Map(); let moved = 0, pd = 0;
-  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) moved = 0; else { moved = 99; const [a, b] = [...P.values()]; pd = Math.hypot(a[0] - b[0], a[1] - b[1]); } $('hint').classList.add('off'); };
-  cv.onpointermove = e => { const q = P.get(e.pointerId); if (!q) { return; } const dx = e.clientX - q[0], dy = e.clientY - q[1]; P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved < 5) return; cv.classList.add('drag'); stopAuto(); if (sheet.follow) { hideCard(); } sheet.to = null; sheet.cam.x -= dx / sheet.cam.z; sheet.cam.y += dy / sheet.cam.z; sheet.bound(); sheet.touch(); } else if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (!sheet.follow) { sheet.cam.x -= dx / 2 / sheet.cam.z; sheet.cam.y += dy / 2 / sheet.cam.z; } if (pd) sheet.zoom(d / pd, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pd = d; } };
-  const up = e => { const had = P.delete(e.pointerId); cv.classList.remove('drag'); if (e.type === 'pointerup' && had && !P.size && moved < 6) tap(e.clientX, e.clientY); }; cv.onpointerup = up; cv.onpointercancel = up;
-  function tap(x, y) { if (labels) { const q = pins.find(q => Math.hypot(q.sx - x, q.sy - y) < 20); if (q) { tour = -1; note(q.i); return; } } const [wx, wy] = sheet.world(x, y), m = life.hit(wx, wy, Math.min(4, 22 / sheet.cam.z)); if (m && (sheet.cam.z > 5 || m.star)) follow(m); else if (menu) hideMenu(); else if (sheet.cam.z <= 5) sheet.zoom(2, x, y); }
-  cv.addEventListener('wheel', e => { e.preventDefault(); $('hint').classList.add('off'); sheet.zoom(Math.exp(-clamp(e.deltaY * (e.deltaMode ? 24 : 1), -160, 160) * (e.ctrlKey ? .008 : .0022)), e.clientX, e.clientY); }, { passive: false });
-  addEventListener('keydown', e => { if (e.key === 'Tab') document.body.classList.add('kb'); if ($('viewer').hidden || !sheet || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key, onBtn = e.target.tagName === 'BUTTON', s = 90 / sheet.cam.z; if (k === ' ' && onBtn) return; const mv = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[k]; if (mv) { if (sheet.follow) hideCard(); sheet.to = null; sheet.cam.x += mv[0]; sheet.cam.y += mv[1]; sheet.bound(); sheet.touch(); } else if (k === '+' || k === '=') sheet.zoom(1.35); else if (k === '-') sheet.zoom(1 / 1.35); else if (k === ' ') { sheet.speed = sheet.speed ? 0 : 1; speedUI(); sheet.touch(); } else if (k === 'l' || k === 'L') $('bL').click(); else if (k === 't' || k === 'T') $('bT').click(); else if (k === 'Escape') { if (menu) hideMenu(); else if (!$('card').hidden) hideCard(); else return; } else return; e.preventDefault(); });
+  // 光标下有什么：小世界的金光、编号、人
+  function probe(x, y) { const z = sheet.cam.z; if (labels) { const q = pins.find(q => Math.hypot(q.sx - x, q.sy - y) < 20); if (q) return { n: q.i }; } const [wx, wy] = sheet.world(x, y), m = life.hit(wx, wy, Math.min(4, 22 / z)); return m && (z > 5 || m.star) ? { m } : null; }
+  function tap(x, y) { const q = probe(x, y); if (q && q.n != null) { tour = -1; note(q.n); } else if (q) follow(q.m); else if (menu) hideMenu(); else if (sheet.cam.z <= 5) sheet.zoom(2, x, y); else return false; return true; }
+  let H = null, hovT = 0;
+  function wire() {
+    H = hands(cv, $('viewer'), sheet, {
+      any: () => $('hint').classList.add('off'), grab: () => { if (auto) stopAuto(); }, pan: () => { if (auto) stopAuto(); if (sheet.follow) hideCard(); }, tap,
+      hover: (x, y) => { if (x === null) { cv.classList.remove('hit'); return; } const t = performance.now(); if (t - hovT < 70) return; hovT = t; cv.classList.toggle('hit', !!probe(x, y)); }
+    });
+  }
+  addEventListener('keydown', e => {
+    if (e.key === 'Tab') document.body.classList.add('kb'); if ($('viewer').hidden || !sheet || !H || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key, tag = e.target.tagName; if (tag === 'INPUT' && k !== 'Escape' || k === ' ' && (tag === 'BUTTON' || tag === 'SUMMARY')) return;
+    if (H.arrow(e)) ; else if (k === '+' || k === '=') sheet.zoom(1.35); else if (k === '-' || k === '_') sheet.zoom(1 / 1.35); else if (k === '0') fit(); else if (e.repeat) return; else if (k === ' ') { sheet.speed = sheet.speed ? 0 : 1; speedUI(); sheet.touch(); } else if (k === 'l' || k === 'L') $('bL').click(); else if (k === 't' || k === 'T') $('bT').click(); else if (k === 'Escape') { if (menu) hideMenu(); else if (!$('card').hidden) hideCard(); else return; } else return;
+    e.preventDefault();
+  });
   addEventListener('resize', () => { if (sheet && !$('viewer').hidden) { sheet.resize(); sheet.touch(); } });
   document.addEventListener('visibilitychange', () => { if (sheet) sheet.last = performance.now(); });
   route();
