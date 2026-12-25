@@ -30,8 +30,6 @@ python3 -m http.server 8000
 
 然后打开 <http://localhost:8000/>。
 
-想改代码或加一座新景点，先读 [AGENTS.md](AGENTS.md)。
-
 ## 代码结构
 
 每座景点各自独立，都是原生 JavaScript 加 Canvas 2D，没有构建步骤。
