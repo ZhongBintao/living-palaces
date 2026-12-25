@@ -2,7 +2,7 @@
 // 用法：先在仓库根目录 python3 -m http.server 8000，再 node tools/thumbs.js notre-dame [起始编号] [结束编号]
 // 需要 Playwright。首页卡片的取景写在 CARD 里，没有写的作品不生成卡片。
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const CARD = { 'notre-dame': [-4, 36, 232], versailles: null, louvre: null }; // 中心 x、中心 y、画面宽（米）
+const CARD = { mogao: [104, 25, 176], 'notre-dame': [-4, 36, 232], versailles: null, louvre: null }; // 中心 x、中心 y、画面宽（米）
 const [work, from = 0, to = 99] = process.argv.slice(2), base = process.env.BASE || 'http://localhost:8000', root = path.join(__dirname, '..');
 (async () => {
   const b = await chromium.launch(); fs.mkdirSync(path.join(root, work, 'thumbs'), { recursive: true });
