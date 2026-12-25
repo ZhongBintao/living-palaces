@@ -13,6 +13,14 @@
 
 `scribe.png` 是改绘作品，同样以 CC BY-SA 3.0 FR 提供。
 
+## 莫高窟（`mogao/`）
+
+个人作品，与敦煌研究院及任何机构无关。壁画、塑像和洞窟全部按题材与时代特点用代码重新画，没有使用、描摹任何照片、数字影像或近人临摹品，也没有从中取色。想看真的，请去[数字敦煌](https://www.e-dunhuang.com/)。流散文物的经过只按公开资料陈述；没有核对原卷的文书只转述大意；洞窟的左右次序和多数尺寸是示意，图上标了“示意”或“估”。主要资料：
+
+- [盖蒂保护所，《第 85 窟保护》报告](https://media.getty.edu/Text/f463c95a-4aff-5b53-ae62-04d5ed315c0c.pdf)、[荣新江，《敦煌城与莫高窟的历史概观》](https://www.dhafund.cn/cms/whhy/493.html)、[荣新江，《王道士》](https://www.aisixiang.com/data/178438.html)、[屈直敏，《敦煌伎术院考略》](https://dhxyjs.lzu.edu.cn/userfiles/files/20201109/6374052004502623088790640.pdf)、[赤木崇敏，《腊八燃灯分配窟龛名数》校订](https://ir.library.osaka-u.ac.jp/repo/ouka/all/94647/sakajiri_kaken20H01326_001.pdf)、[坂尻彰宏，S.8426 酒账录文](https://ir.library.osaka-u.ac.jp/repo/ouka/all/3804/mgsl050_029.pdf)、[陈尚君，《唐代的孩子们在想什么》](https://gs.ifeng.com/c/8AgSkHWIGDG)、[蒙曦，《敦煌与伯希和》（英文）](https://www.totetu.org/assets/media/paper/j027_057.pdf)、[萧默，《洗净铅华的常书鸿》](https://www.aisixiang.com/data/17941.html)、[新华网，莫高窟应对气候变化](https://www.news.cn/20260801/c7fbe56ebb9b474bae4743d32691502f/c.html)、[中新社，三兔共耳](https://www.chinanews.com.cn/dxw/2026/07-26/10666763.shtml)、[牛津大学，868 年《金刚经》（英文）](https://www.cabinet.ox.ac.uk/node/10866)、[敦煌研究院，参观须知](https://www.dha.ac.cn/skxl/mgk.htm)、[中国社会科学网，莫高窟考古](https://www.cssn.cn/lsx/lsx_kgx/202211/t20221104_5559160.shtml)
+- 洞窟的年代与尺寸，敦煌研究院各窟介绍：[第 3 窟](https://www.dha.ac.cn/info/1425/3628.htm)、[第 17 窟](https://www.dha.ac.cn/info/1425/3608.htm)、[第 61 窟](https://www.dha.ac.cn/info/1425/3588.htm)、[第 96 窟](https://www.dha.ac.cn/info/1425/3648.htm)、[第 112 窟](https://www.dha.ac.cn/info/1425/3617.htm)、[第 130 窟](https://www.dha.ac.cn/info/1425/3654.htm)、[第 220 窟](https://www.dha.ac.cn/info/1425/3598.htm)、[第 257 窟](https://www.dha.ac.cn/info/1425/3548.htm)、[第 275 窟](https://www.dha.ac.cn/info/1425/3554.htm)、[第 285 窟](https://www.dha.ac.cn/info/1425/3698.htm)、[第 407 窟](https://www.dha.ac.cn/info/1425/3569.htm)、[第 427 窟](https://www.dha.ac.cn/info/1425/3563.htm)
+- 敦煌周围：[悬泉置](https://www.news.cn/culture/20250430/2dfefaf471ca46f48e70d1ab669ef6e9/c.html)、[玉门关](https://www.news.cn/culture/20240910/63830d37b2784b79a7532c1b888b5126/c.html)、[骆驼红绿灯](https://cn.chinadaily.com.cn/a/202104/12/WS6073a93fa3101e7ce9748988.html)、[光热电站](https://cn.chinadaily.com.cn/a/202402/27/WS65dd7b4da3109f7860dd319c.html)
+
 ## 巴黎圣母院（`notre-dame/`）
 
 全部用代码画成，没有使用照片或他人的图纸。当代作品（新祭坛、椅子、圣髑匣、新彩窗、新公鸡）只画通用简形，不临摹原作。每一站导览都列了出处，主要资料：

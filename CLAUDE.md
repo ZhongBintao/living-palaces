@@ -1,17 +1,18 @@
 # 协作约定
 
-- 这个仓库是全部作品（卢浮宫、凡尔赛宫、巴黎圣母院……）的唯一源代码。以后每次改动都要提交并推送到 `main`。
+- 这个仓库是全部作品（卢浮宫、凡尔赛宫、巴黎圣母院、莫高窟……）的唯一源代码。以后每次改动都要提交并推送到 `main`。
 - 纯静态网页，没有构建步骤；网站由 GitHub Pages 从 `main` 根目录提供。所有路径保持相对路径。
 - 每座景点一个目录，各自独立，都要能单独打开。
 - `view.js`、`bloom.js` 在各目录里必须完全相同；改一处就复制到其余目录，并复测每一座。
 - 改了页面文字，就重做 `fonts/` 的字体子集；改了画面，就更新 `thumbs/`。
 - 新增图片或字体，要在 `CREDITS.md` 写明来源与授权。
 - 界面文字用简体中文。想象和示意的内容要标明；查不到依据的史实不写。
+- 宗教造像和礼佛场面要庄重，不拿来开玩笑；流散文物只讲查得到的经过；不临摹、不取色于受版权保护的影像。
 - 不要提交个人信息、密钥或临时文件。
 
 ## 新增一座景点
 
-1. **建目录**：以 `notre-dame/` 为样板。直接复制 `ink.js`、`view.js`、`bloom.js`、`style.css`；自己写建筑与分图（`scene.js`、`panels*.js`）、人物与台词（`cast.js`、`talk.js`）、大场面（`revels.js`）、小世界（`micro.js`）、说明（`notes.js`）、导览（`guide.js`），再改 `app.js`、`index.html`、`icon.svg`。季节、树木和灯光的差异写进 `SITE`，不要改 `bloom.js`。
+1. **建目录**：以 `notre-dame/` 为样板。直接复制 `ink.js`、`view.js`、`bloom.js`、`style.css`；自己写建筑与分图（`scene.js`、`panels*.js`）、人物与台词（`cast.js`、`talk.js`）、大场面（`revels.js`）、小世界（`micro.js`）、说明（`notes.js`）、导览（`guide.js`），再改 `app.js`、`index.html`、`icon.svg`。季节、树木和灯光的差异写进 `SITE`，不要改 `bloom.js`；还不够就像 `mogao/tune.js` 那样，在它后面加载一个小文件包一层。
 2. **字体子集**：`tools/fonts.sh <目录>`；改了首页文字再加 `.`。需要的原字体见脚本开头。
 3. **缩略图**：在根目录起 `python3 -m http.server 8000`，在 `tools/thumbs.js` 的 `CARD` 里加首页卡片的取景，然后 `node tools/thumbs.js <目录>`。
 4. **接进网站**：根目录 `index.html` 复制一张卡片（版面会自动排开）；同步 `README.md`、`CREDITS.md`；有史实关联的站点用 `out` 互相跳转，深层链接用 `#note-编号`、`#plate-编号`、`#线路-站号`。
