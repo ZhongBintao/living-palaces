@@ -16,4 +16,4 @@ for s in T['shots']: a,b=int(s['start']*SR),int(s['end']*SR); print(f"{s['id']:<
 tp=20*np.log10(np.abs(ss.resample_poly(B['final'],4,1,axis=0)).max()); cl=int((np.abs(B['final'])>=.999).sum())
 print('等长',{k:len(v) for k,v in B.items()},'帧',N/SR*FPS,'目标',TOT*FPS,'| LUFS',round(me.integrated_loudness(B['final']),2),'TP',round(tp,2),'削波样点',cl,'分轨之和误差',float(np.abs(B['dialog']+B['music']+B['sfx']-B['final']).max()))
 print('末尾 0.2 秒峰',round(20*np.log10(np.abs(B['final'][-int(.2*SR):]).max()+1e-9)),'dB；末样点',B['final'][-1])
-O=json.load(open(A+'/sfx/used.json'))['onsets']; print('起音误差(ms，单独渲染实测):',' '.join(f"{n}{e:+.0f}" for n,t,e in O)); print('超过 1 帧的:',[(n,e) for n,t,e in O if abs(e)>33.4],'共查',len(O))
+O=json.load(open(A+'/sfx/used.json'))['onsets'] if os.path.exists(A+'/sfx/used.json') else []; print('起音误差(ms，单独渲染实测):',' '.join(f"{n}{e:+.0f}" for n,t,e in O)); print('超过 1 帧的:',[(n,e) for n,t,e in O if abs(e)>33.4],'共查',len(O))

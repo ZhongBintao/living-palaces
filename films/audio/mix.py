@@ -23,7 +23,7 @@ Mm=hp(lp(M,4200,1),700,1); M=M-Mm*(1-db(-2.5*dk))[:,None]        # 说话时再�
 Xl=X*db(2.5); e=np.abs(Xl).max(1); env=smooth(np.minimum(e,1),.002,.12); tr=np.clip((20*np.log10(env+1e-6)+20)/12,0,1)   # 重点音效（峰 > -8）少让，环境底多让
 Xl=Xl*db(-dk*(7.0-2.5*tr))[:,None]
 hk=np.zeros(N)                                                  # 重点音效响起时，音乐和环境底让 4 dB，约 0.15 秒
-for n_,t,_g in json.load(open(A+'/mix/work/hi.json')): hk[int(max(0,t-.03)*SR):int((t+.12)*SR)]=1
+for n_,t,_g in (json.load(open(A+'/mix/work/hi.json')) if os.path.exists(A+'/mix/work/hi.json') else []): hk[int(max(0,t-.03)*SR):int((t+.12)*SR)]=1
 hk=smooth(hk,.012,.10); v=db(-4.0*hk)[:,None]; M=M*v; Xl=Xl*v; H=H*db(-5.0*dk)[:,None]
 BG=M+Xl
 # 逐处校验：背景离旁白不足 13 dB 的地方再多让一点（短促重音最多 5 dB，其余最多 7 dB）

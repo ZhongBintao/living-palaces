@@ -1,4 +1,4 @@
-/* 画笔的补充零件：配色、圆滑块面、墙体砌缝、树叶、树、云。取自网站的 scene.js、detail.js、props.js，只留短片用到的 */
+/* 画笔的补充零件：配色、圆滑块面、墙体砌缝、树叶、树、云。颜色只是默认值，每条片子自己另定 */
 const C = { sky: '#b9cfd8', stone: '#e6d8b8', stone2: '#d8c7a2', slate: '#70798a', red: '#a24638', deep: '#7d3230', blue: '#465a75', green: '#75875f', gold: '#c79a45', wood: '#a97c4c', floor: '#c69a63', marble: '#ece5d6', glass: '#cfe0df', water: '#86aeb5', earth: '#a58662', sand: '#d0b27c', rock: '#a9a08f', paper: '#efe3c8', skin: '#e4bb96', ochre: '#cfa65f', sage: '#a9b08a', rose: '#cf9f8d', cream: '#efe4c9' };
 const NP = { pool: 0 }, GD = '#d8ad58', WD = '#8a5a36', WL = '#a97c4c';
 const SH = a => `rgba(74,88,120,${a})`; // 统一光源在左前上方；暗面与投影都用这层冷色淡彩
