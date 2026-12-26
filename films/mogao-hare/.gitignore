@@ -1,0 +1,6 @@
+out/
+_seg*/
+_audio/
+audio/music.wav
+__pycache__/
+fonts/
