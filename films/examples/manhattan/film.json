@@ -1,0 +1,5 @@
+{
+  "title": "同一块地的 400 年",
+  "timeline": "timeline.json",
+  "scripts": ["lib/island.js", "lib/post.js", "lib/ov3.js", "lib/ov_lm.js", "shots/overlook.js", "shots/early.js", "shots/king.js", "shots/modern.js"]
+}

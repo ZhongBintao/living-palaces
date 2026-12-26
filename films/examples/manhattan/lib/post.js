@@ -1,0 +1,24 @@
+/* 同一根铁柱（6A、7C、10A、10B 必须是它）。局部坐标以米为单位，原点在柱脚中心，y 向上；锯口固定在 POST.top。
+   POST(p, o)：o.crown 1 有小王冠 / 0 已锯平；o.cut 0–1 锯进去多深（crown=1 时画锯缝）；o.crownAt {x,y,r} 锯断后王冠的位移和旋转；
+   o.top 0–1 俯视程度（顶面露出多少，默认 .5）；o.old 0–1 旧化（今天给 1：掉漆、锈、磨亮的锯口）。
+   用法：C.at(p, X, D, 0, () => POST(p, {…}))，或自己 translate/scale 后把 p.px 乘上比例。外面包 p.seed(编号, …) 防抖。 */
+const POST = (() => {
+  const TOP = 1.22, W = .062, IR = '#4b4743', DK = '#322d2a', LT = '#7b756d';
+  const crown = (p, o) => { const c = p.c, w = W, G = '#544e48'; p.poly([-w * .62, 0, w * .62, 0, w * .5, .035, -w * .5, .035], IR, 1, NP); p.oval(0, .045, w * .95, .016, G, 1, NP);
+    p.path(k => { k.moveTo(-w * .95, .055); k.lineTo(-w * 1.25, .15); k.lineTo(-w * .72, .115); k.lineTo(-w * .42, .168); k.lineTo(0, .12); k.lineTo(w * .42, .168); k.lineTo(w * .72, .115); k.lineTo(w * 1.25, .15); k.lineTo(w * .95, .055); k.closePath(); }, G, 1.2, NP); p.path(k => { k.moveTo(w * .15, .055); k.lineTo(w * .2, .14); k.lineTo(w * .42, .168); k.lineTo(w * .72, .115); k.lineTo(w * 1.25, .15); k.lineTo(w * .95, .055); k.closePath(); }, rgba('#201b1c', .4), 0);
+    for (const [x, y] of [[-w * 1.25, .155], [-w * .42, .175], [w * .42, .175], [w * 1.25, .155]]) p.circ(x, y, .011, LT, .9, NP); p.path(k => { k.moveTo(-w * .8, .13); k.quadraticCurveTo(-w * .5, .225, 0, .222); k.quadraticCurveTo(w * .5, .225, w * .8, .13); }, null, 2.2, { ink: G }); p.circ(0, .236, .017, LT, 1, NP); p.box(-w * .95, .045, w * 1.9, .022, '#5f5851', .9, NP); for (let i = -2; i < 3; i++) p.circ(i * w * .38, .056, .005, '#9a9184', .5, NP); void c; void o; };
+  const F = (p, o = {}) => { const w = W, el = o.top ?? .5, old = o.old ?? 0, tl = .012, dy = .03 * el + .004, T = TOP; // tl：锯口一头高一头低
+    /* 石座与柱脚 */ p.poly([-w * 2.3, 0, w * 2.3, 0, w * 2.1, .07, -w * 2.1, .07], '#b5a98f', 1.1, NP); p.poly([w * .5, 0, w * 2.3, 0, w * 2.1, .07, w * .6, .07], SH(.32), 0); p.poly([-w * 1.6, .07, w * 1.6, .07, w * 1.25, .12, -w * 1.25, .12], IR, 1.1, NP);
+    /* 柱身：左亮右暗，两道箍 */ p.poly([-w, .12, w, .12, w, T + (o.crown ? 0 : -tl), -w, T], IR, 1.5, NP); p.poly([w * .3, .12, w, .12, w, T - tl, w * .3, T - tl * .6], rgba('#201b1c', .42), 0); p.poly([-w * .82, .14, -w * .5, .14, -w * .5, T - .03, -w * .82, T - .03], rgba('#a59d90', .38), 0); p.line(w * .3, .13, w * .3, T - .01, .7, DK);
+    p.hatchPoly([w * .34, .13, w, .13, w, T - .02, w * .34, T - .02], .35, 5); for (const y of [.2, .97]) { p.box(-w * 1.28, y, w * 2.56, .045, '#58524c', 1.1, NP); p.poly([w * .35, y, w * 1.28, y, w * 1.28, y + .045, w * .35, y + .045], rgba('#201b1c', .4), 0); p.line(-w * 1.15, y + .036, w * .2, y + .036, .7, '#a59d90'); }
+    if (old) { for (let i = 0; i < 16; i++) { const x = (hash(i, 3) - .5) * w * 1.7, y = .15 + hash(i, 4) * (T - .2), a = .004 + hash(i, 5) * .008; p.poly([x - a, y, x - a * .2, y - a * 1.1, x + a * .6, y - a * .7, x + a * .8, y + a * .9, x + a * .1, y + a * 2.1, x - a * .7, y + a * 1.2], i % 3 ? '#8a5f45' : '#77706a', .4, NP); } }
+    if (o.crown) { const k = o.cut || 0, m = o.crownAt || {}; if (k >= 1) face(p, el, 0, tl, dy); const c = p.c; c.save(); c.translate(m.x || 0, T + (m.y || 0)); c.rotate(m.r || 0); if (k < 1 || m.x || m.y) crown(p, o); c.restore(); if (k > 0 && k < 1) { p.poly([-w * 1.02, T + .004, -w + 2 * w * k, T - tl * k + .003, -w + 2 * w * k, T - tl * k - .004, -w * 1.02, T - .005], '#1f1a18', .5, NP); p.line(-w, T - .008, -w + 2 * w * k, T - tl * k - .007, .6, '#d2cabb'); } }
+    else face(p, el, old, tl, dy); };
+  /* 锯平的顶面：裸铁发亮，斜锯痕，右缘留一条没锯断、掰下来的毛茬 */
+  const face = (p, el, old, tl, dy) => { const w = W, T = TOP, q = (u, v) => [lerp(-w, w, u) * (1 - v * .13) + v * w * .05, T - tl * u + v * dy], P = [q(0, 0), q(1, 0), q(1, 1), q(0, 1)].flat(); p.poly(P, old ? '#aaa297' : '#c9c1b2', 1.35, NP); const l = [], d = []; for (let i = 0; i < 11; i++) { const u = -.18 + i * .115, a = clamp(u, 0, 1), b = clamp(u + .22, 0, 1), va = (a - u) / .22, vb = (b - u) / .22; if (b <= a) continue; (i % 3 ? l : d).push([...q(a, va), ...q(b, vb)]); } p.lines(l, .55, '#6f675d'); p.lines(d, .85, '#4a423b'); p.poly([...q(.84, 0), ...q(1, 0), ...q(1, .55), ...q(.9, .4)], old ? '#7d6a58' : '#8f877b', .9, NP);
+    /* 侧面几道锯偏的斜划痕 */ p.lines([[-w, T - .018, -w * .1, T - .03], [-w, T - .03, -w * .45, T - .037], [-w * .7, T - .012, w * .2, T - .022]], .8, '#a59d90'); if (old) p.poly([w * .5, T - .02, w * .8, T - .02, w * .72, T - .07, w * .6, T - .1, w * .55, T - .06], rgba('#8a5f45', .55), 0); };
+  F.top = TOP; F.w = W; F.crown = crown;
+  /* 栏杆一段：柱间距 L（米），从 X=0 到 L，竖杆尖顶 */
+  F.rail = (p, L, o = {}) => { const n = o.n || Math.round(L / .14), ir = '#4b4743'; for (const y of [.215, .985]) { p.box(0, y, L, .024, ir, .9, NP); p.line(0, y + .019, L, y + .019, .5, '#8f877b'); } for (let i = 1; i < n; i++) { const x = L * i / n; p.poly([x - .009, .12, x + .009, .12, x + .009, 1.1, x + .016, 1.115, x, 1.17, x - .016, 1.115, x - .009, 1.1], ir, .8, NP); } };
+  return F; })();
+const PIGEON = ANIMAL.pigeon;

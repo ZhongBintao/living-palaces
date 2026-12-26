@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>短片画面</title><meta name="robots" content="noindex"><link rel="icon" href="data:,"><style>
+@font-face{font-family:Sub;font-weight:900;src:url(Sub.woff2) format('woff2')}
+body{margin:0;background:#000}canvas{width:540px;height:960px;display:block}</style><canvas id="cv" width="1080" height="1920"></canvas>
+<script src="ink.js"></script><script src="brush.js"></script><script src="space.js"></script>
+<script src="../figures/fig.js"></script><script src="../figures/act.js"></script><script src="../figures/cast.js"></script><script src="../figures/animals.js"></script>
+<script src="engine.js"></script>
+<script>
+/* 影片放在 film/ 下（open.js 会把 FILM 指的文件夹接到这里）。直接用浏览器看：?film=../examples/manhattan&t=12.5，加 &play=1 播放（无声，快慢看机器） */
+const ARGS = new URLSearchParams(location.search), FILMDIR = (ARGS.get('film') || '../film').replace(/\/$/, '') + '/';
+const READY = (async () => {
+  const film = await (await fetch(FILMDIR + 'film.json')).json();
+  for (const s of film.scripts) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = FILMDIR + s; e.onload = ok; e.onerror = () => no(new Error('读不到 ' + s)); document.body.append(e); });
+  if (ARGS.has('film')) {
+    const tl = await (await fetch(FILMDIR + film.timeline)).json(); ENG.init(tl, { sub: film.sub }); await document.fonts.load('900 60px Sub', '开门');
+    let t = +(ARGS.get('t') || 0); const go = () => ENG.frame(Math.round(t * tl.fps)); go();
+    if (ARGS.has('play')) { let a = performance.now(); const f = n => { t = (t + (n - a) / 1000) % tl.total; a = n; go(); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  }
+  return film;
+})();
+</script></html>

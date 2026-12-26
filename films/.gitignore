@@ -1,0 +1,4 @@
+__pycache__/
+_audio/
+*.seg/
+*.mp4

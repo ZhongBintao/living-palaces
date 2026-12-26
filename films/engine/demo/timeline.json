@@ -1,0 +1,14 @@
+{
+ "fps": 30,
+ "total": 8,
+ "shots": [
+  { "id": "1A", "start": 0, "end": 2.6 },
+  { "id": "1B", "start": 2.6, "end": 5.2 },
+  { "id": "1C", "start": 5.2, "end": 8 }
+ ],
+ "lines": [
+  { "id": "L01", "text": "有个小孩想放风筝。风不答应。", "start": 0.3, "end": 4.6,
+    "subs": [{ "text": "有个小孩想放风筝", "start": 0.3, "end": 2.0 }, { "text": "风不答应", "start": 3.0, "end": 4.6 }] },
+  { "id": "L02", "text": "狗答应了。", "start": 5.9, "end": 7.4, "subs": [{ "text": "狗答应了", "start": 5.9, "end": 7.4 }] }
+ ]
+}
