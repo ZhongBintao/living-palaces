@@ -1,0 +1,13 @@
+/* 设定图：node figures/sheet.js 输出.jpg [looks|acts|walk|animals]。加了新人物、新动作，先出一张看手、肩、脚 */
+const fs = require('fs'), { open } = require('../engine/open.js'), [, , out = 'sheet.jpg', which = 'looks'] = process.argv;
+(async () => { const { page, close } = await open({ ss: 1.5 }); const u = await page.evaluate(which => {
+  const draw = {
+  looks: p => { for (let i = 0; i < 12; i++) person(p, -6.6 + i % 4 * 4.4, 16.4 - Math.floor(i / 4) * 8.6, 6.4, LOOK({ skin: i % 5, build: .9 + hash(i, 1) * .35, jaw: .8 + hash(i, 2) * .5, chin: hash(i, 3) * .3, nose: ['long', 'bulb', 'button', 'hook', 'broad', 'roman'][i % 6], hair: ['short', 'long', 'bun', 'bald'][i % 4], style: ['jacket', 'smock', 'gown', 'over', 'vest', 'coat'][i % 6], top: ['#7a8f86', '#b98a58', '#8c6d7a', '#6f7f9a'][i % 4], child: i === 7 }), MOVE.stand(1, i)); },
+  acts: p => { const A = [MOVE.stand(1), MOVE.wipe(1), MOVE.hold(.2, .5, 1.2), MOVE.bow(.6), MOVE.reach(.36, .6, 1), MOVE.point(1), MOVE.crouch(1), MOVE.kneel(1), MOVE.pull(1, .2), MOVE.shrug(1), MOVE.hips(1), MOVE.cheer(1, 1, 1)]; A.forEach((m, i) => person(p, -6.6 + i % 4 * 4.4, 16.4 - Math.floor(i / 4) * 8.6, 6, LOOK({ pants: 1 }), m)); },
+  walk: p => { for (let r = 0; r < 2; r++) for (let i = 0; i < 8; i++) person(p, -7.7 + i * 2.2, 12 - r * 10, 6, LOOK({ pants: 1 }), r ? MOVE.run(i / 8) : MOVE.walk(i / 8)); },
+  animals: p => { const S = (x, y, s, fn, i) => { const c = p.c, X = p.px; c.save(); c.translate(x, y); c.scale(s, s); p.px = X * s; p.seed(i, fn); p.px = X; c.restore(); }, A = ANIMAL, id = (x, y) => [x, y];
+    S(-3.6, 19.6, 5.6, () => A.beaver(p, .1), 1); S(4.4, 19.6, 4.6, () => A.pigSide(p, .15, { t: 1 }), 2);
+    S(-6, 13.6, 4.2, () => A.dog(p, 0, { gait: 'stand', t: 1 }), 3); S(-.4, 13.6, 4.2, () => A.dog(p, .2, { gait: 'trot', t: 1 }), 4); S(5.2, 13.6, 4.2, () => A.dogRun(p, .2, { t: 1 }), 5);
+    S(-4.4, 3.6, 3.3, () => A.horse(p, id, { walk: .1 }), 6); S(4.4, 6.6, 2.9, () => A.pigFace(p, { lx: .2 }), 7);
+    S(-7, -1.6, 9, () => A.pigeon(p, 0, 1, -1), 8); S(-3.6, -1.6, 9, () => A.pigeon(p, .7, 2, 1), 9); S(.2, -1.4, 9, () => A.pigeonFly(p, .05, .8, 3), 10); S(5, -.6, 1.4, () => A.gull(p, 0, 0, 1, .1), 11); } };
+  SHOTS.TEST = { draw: p => { p.wash(-9.2, -8.2, 18.4, 32.4, '#efe6d0'); draw[which](p); } }; ENG.paint('TEST', 1, 2); const cv = document.getElementById('cv'), c = Object.assign(document.createElement('canvas'), { width: 1080, height: 1920 }), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, 1080, 1920); return c.toDataURL('image/jpeg', .9); }, which); fs.writeFileSync(out, Buffer.from(u.split(',')[1], 'base64')); await close(); console.log(out); })();

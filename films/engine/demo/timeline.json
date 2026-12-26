@@ -1,0 +1,3 @@
+{ "fps": 30, "total": 5,
+  "shots": [ { "id": "1A", "start": 0, "end": 5 } ],
+  "lines": [ { "id": "L01", "text": "这里是字幕。", "start": 0.5, "end": 3, "subs": [{ "text": "这里是字幕", "start": 0.5, "end": 3 }] } ] }

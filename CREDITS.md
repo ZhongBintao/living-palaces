@@ -40,6 +40,12 @@
 - 霞鹜文楷（LXGW WenKai）
 - 站酷小薇（ZCOOL XiaoWei）
 - IM Fell English SC
+- 思源宋体（Noto Serif SC，`films/engine/Sub.woff2`，短片字幕用）
+
+## 短片工具（`films/`）
+
+- 旁白样音由 [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2)（Apache-2.0）按文字描述合成，没有使用或克隆真人录音。
+- 脚本会用到的乐器采样 [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE)、[VCSL](https://github.com/sgossner/VCSL)、[FreePats](http://freepats.zenvoid.org/Guitar/acoustic-guitar.html) 为 CC0；音效取自 [FSD50K](https://zenodo.org/records/4060432) 中逐条标为 CC0 的录音。素材本身不在仓库里。
 
 ## 地图
 
