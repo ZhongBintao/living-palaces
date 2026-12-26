@@ -4,7 +4,8 @@ from scipy.ndimage import minimum_filter1d
 N=int(round(TOT*SR)); me=pyln.Meter(SR); OUT=A+'/mix/'
 fit=lambda x:np.pad(x[:N],((0,max(0,N-len(x))),(0,0)))
 D=fit(load(A+'/dialog.wav',mono=False)); D=D if D.shape[1]==2 else np.repeat(D,2,1)
-M=np.load(A+'/mix/work/music_raw.npy').astype(float); X=np.load(A+'/mix/work/sfx_raw.npy').astype(float); M,X=fit(M),fit(X); H=fit(np.load(A+'/mix/work/hi_raw.npy').astype(float))*db(2.5); H=H-0
+NPY=lambda n:np.load(f'{A}/mix/work/{n}.npy').astype(float) if os.path.exists(f'{A}/mix/work/{n}.npy') else np.zeros((SR,2))      # 没做音效也能混
+M=load(FILM+'/audio/music.wav',mono=False) if os.path.exists(FILM+'/audio/music.wav') else np.zeros((SR,2)); X=NPY('sfx_raw'); M,X=fit(M),fit(X); H=fit(NPY('hi_raw'))*db(2.5); H=H-0
 # 旁白：去低频、轻压、提一点清晰度（手机小喇叭）
 D=hp(D,75); D=peq(D,3000,1.8,.8); D=comp(D,-20,2.2,.006,.09); act=np.abs(D).max(1)>db(-45); D=D*db(-15.2-me.integrated_loudness(D))
 Mt=np.interp(np.arange(N)/SR,[TOT-1.3,TOT-.03],[1,0])**1.3; M=M*Mt[:,None]      # 尾音自然收净

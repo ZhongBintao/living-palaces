@@ -1,4 +1,4 @@
-# engine：怎么用
+# 画面怎么写：引擎、人物、动物
 
 `film.json` 写片名、时间轴文件、要加载的脚本，可选 `sub`（字幕位置、字号、颜色）。先看 `demo/`，一共一个镜头。
 
@@ -38,4 +38,11 @@ Pen 的抖动默认由坐标决定：**东西一动，坐标一变，线就每�
 - `camMix(a, b, k)` 机位过渡；`PAINTER([[D, fn]…])` 远的先画。俯看优先抬 `hz`。动镜时把立体物包在 `p.seed` 里。
 
 ## 转场
-`TR.leaves` `sheet` `dust` `smoke` `puff` `snow`（`flakes` 是落雪）`full(p, 色, 透明度)`。k 从 0 到 1 盖满，下一个镜头用 `1-k` 退开。都是可选的，硬切往往更好。
+`TR.leaves` `sheet` `dust` `smoke` `snow` `full(p, 色, 透明度)`：k 从 0 到 1 盖满，下一个镜头用 `1-k` 退开。
+
+## 人物和动物（`../figures/`）
+没有现成角色。人用 `LOOK({…})` 造，参数写在 `look.js` 开头。`person(p, x, y, 身高, 人, 动作, 选项)`，(x, y) 是脚底；选项有 `f` 朝向、`t` 自动眨眼、`T` 转头、`back:1`、`face:{eyes, mouth, brow}`、`shadow:false`。
+- 动作在 `MOVE`：`stand walk walkX run bow crouch kneel cheer wave reach point hold pull wipe shrug hips talk`，参数看 `act.js`；`MOVE.mix(A,B,k)` 过渡。走路用 `walkX(位移/身高)`，脚才不打滑。
+- 手脚由目标点驱动：自己写动作就返回 `{hands:[远手,近手], feet, hip, lean}`，手是 `{x, y, t:'grip|open|point'}`，局部坐标 = ((X-x)/h*f, (Y-y)/h)。
+- 动物在 `ANIMAL`，别的动物用同一套骨架自己写。
+- 看设定图：`node figures/sheet.js 输出.jpg looks|acts|walk|animals`。
