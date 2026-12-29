@@ -46,6 +46,8 @@
 
 - 旁白样音由 [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2)（Apache-2.0）按文字描述合成，没有使用或克隆真人录音。
 - 音效脚本只取 [FSD50K](https://zenodo.org/records/4060432) 中逐条标为 CC0 的录音，素材本身不在仓库里。
+- `films/map/caspian.mp4` 的底图是 NASA Blue Marble Next Generation（NASA Earth Observatory，公有领域），国界和海岸线来自 [Natural Earth](https://www.naturalearthdata.com/)（公有领域）。
+- `films/map/voice.py` 用 [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh)（Apache-2.0）合成旁白，模型不在仓库里。
 
 ## 地图
 

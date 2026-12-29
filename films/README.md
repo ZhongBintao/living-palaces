@@ -6,6 +6,7 @@
 - [`engine/`](engine/README.md)：画面、字幕、渲染、检查，附最小示例 `demo/`
 - `figures/`：人和动物的画法，用法写在 `engine/README.md`
 - [`style/card.jpg`](style/card.jpg)：画风色卡，可以沿用也可以换
+- [`map/`](map/README.md)：地图科普短片：卫星底图、城市街道、找实景、中文旁白
 - [`audio/`](audio/README.md)：配音和混音，需要声音时再看
 
 ## 做一条新片
