@@ -55,11 +55,11 @@ Pen 的抖动默认由坐标决定：**东西一动，坐标一变，线就每�
 - 摊手、递东西用 `palm: 'offer'`：掌心朝上并斜向镜头，五根手指才错得开。用 `up` 会从侧面看过去，手指叠成一片。
 - **手里拿着东西，用 `TOOL` 和 `MOVE.use`**，不要自己在 `person()` 前后另画道具：
   `person(p, x, y, h, 人, MOVE.use('hammer', .3, .66, 1.2), { fig: { tool: TOOL.hammer } })`
-  三个数是拳心的位置和杆的角度（身高为 1）。道具跟着手走，手掌、道具、手指自动分层，手按粗细张开。现有 `stick hammer broom umbrella cup pen bucket tray box`。
+  三个数是拳心的位置和杆的角度（身高为 1）。道具跟着手走，手掌、道具、手指自动分层，手按粗细张开。现有 `stick hammer broom umbrella cup pen bucket tray box magnifier bottle rod key suitcase baby telescope book`。粗的东西（`r` 大于 .014），拇指和四指会从两边绕过去，手腕也自动挑最顺的摆法。端杯 `('cup', .27, .66, 1.57)`，喝 `('cup', .155, .795, 2.15)`。
   - 边走边拿：`{ base: MOVE.walk(q) }`。来回挥动：写 `thumb: 1`，免得中途换手势。
-  - 新道具照 `figures/tools.js` 写一项：拿法 `way`、哪只手 `hold`、粗细 `r`、画法 `draw`（原点在拳心，x 轴沿着杆）。画完用 `sheet.js` 的 `tools` 放大看。
+  - 新道具照 `figures/tools.js` 写一项：拿法 `way`、哪只手 `hold`、粗细 `r`、画法 `draw`（原点在拳心，x 轴沿着杆）。两手高低不同就写 `at`（参照 `baby`）。画完加进 `sheet.js` 的 `tools2` 放大看。
   - 按、推用 `MOVE.reach`；绳子这类连着别处的东西，仍按 `MOVE.pull` 自己画。
 - 骨长固定，关节有活动范围，都在 `figures/rig.js` 的 `B`、`LIM`。够不着时身体会稍微前倾、沉胯，再不够就停在半路，由 `limbs.js` 报错。**不要放宽 `LIM` 或拉长骨头来消除报错**，改站位或换姿势。
 - 确实要挡脸的动作（擦汗、捂嘴），在那只手上写 `face: 1`。
 - 动物在 `ANIMAL`，腿是另一套算法，`limbs.js` 查不到，要自己放大看。别的动物用同一套骨架自己写。
-- 看设定图：`node figures/sheet.js 输出.jpg looks|acts|hands|tools|moves|walk|animals`。`hands` 看手形和掌心，`moves` 看过渡的中间几步。
+- 看设定图：`node figures/sheet.js 输出.jpg looks|acts|hands|tools|tools2|moves|walk|animals`。`hands` 看手形和掌心，`moves` 看过渡的中间几步。
