@@ -1,3 +1,3 @@
-/* 重新出画风参考图的原始画面：node style/make.js 输出前缀 [镜头,…]，每张 2160×3840。在 films/ 里跑 */
-process.env.FILM ||= require('path').join(__dirname, 'film'); const fs = require('fs'), { open } = require('../engine/open.js'), [, , out = 'card_', ids = 'PEOPLE,DAY,DUSK,NIGHT,RAIN'] = process.argv;
-(async () => { const { page, close } = await open({ ss: 2 }); for (const id of ids.split(',')) { const u = await page.evaluate(id => { ENG.paint(id, 0, 1); return ENG.c.toDataURL('image/png'); }, id); fs.writeFileSync(out + id + '.png', Buffer.from(u.split(',')[1], 'base64')); console.log(id); } await close(); })();
+/* 重新出画风参考图的原始画面：node style/make.js 输出前缀 [镜头 或 镜头@秒,…]，每张 2160×3840。在 films/ 里跑 */
+process.env.FILM ||= require('path').join(__dirname, 'film'); const fs = require('fs'), { open } = require('../engine/open.js'), [, , out = 'card_', ids = 'PEOPLE,DAY,DUSK,NIGHT,RAIN,WIDE,ROOM,MID,CLOSE,ACT@0,ACT@.35,ACT@.8,ACT@1.05,ACT@1.65,ACT@2.2,PUSH@0,PUSH@1,PUSH@2'] = process.argv;
+(async () => { const { page, close } = await open({ ss: 2 }); for (const q of ids.split(',')) { const [id, t = 0] = q.split('@'), u = await page.evaluate(([id, t]) => { ENG.paint(id, t, 3); return ENG.c.toDataURL('image/png'); }, [id, +t]); fs.writeFileSync(out + q + '.png', Buffer.from(u.split(',')[1], 'base64')); console.log(q); } await close(); })();

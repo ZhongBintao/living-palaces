@@ -1,1 +1,1 @@
-{ "title": "画风参考图的源文件", "timeline": "timeline.json", "scripts": ["shots.js"] }
+{ "title": "画风参考图的源文件", "timeline": "timeline.json", "scripts": ["shots.js", "bakery.js"] }
