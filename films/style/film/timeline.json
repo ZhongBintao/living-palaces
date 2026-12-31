@@ -1,0 +1,7 @@
+{ "fps": 30, "total": 5,
+  "shots": [ { "id": "PEOPLE", "start": 0, "end": 1 },
+    { "id": "DAY", "start": 1, "end": 2 },
+    { "id": "DUSK", "start": 2, "end": 3 },
+    { "id": "NIGHT", "start": 3, "end": 4 },
+    { "id": "RAIN", "start": 4, "end": 5 } ],
+  "lines": [] }
