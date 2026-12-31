@@ -8,7 +8,7 @@
 | `render.js 输出.mp4 [镜头…]` | 出片。`P` 并行数，`SND` 音轨，`CRF`，`KEEP=1` 续渲，`SEG` 分段目录 |
 | `join.sh 输出.mp4 分段目录…` | 拼接分段 |
 | `check.js` / `jumps.js` | 查时间轴 / 查闪帧和突跳 |
-| `limbs.js [镜头,镜头…]` | **出片前必跑。**逐帧查人的四肢：够不着、超出关节范围、单帧突跳、手形瞬换、手掌突然翻面、摊开的手少手指、胳膊挡脸。有问题退出码为 1。`render.js` 出片前也会自动跑，不过就停；放大看过、确认是误报，才写 `LIMBS=理由` 放行 |
+| `limbs.js [镜头,镜头…]` | **出片前必跑。**逐帧查人的四肢：够不着、超出关节范围、单帧突跳、手形瞬换、手掌突然翻面、摊开的手少手指、胳膊挡脸、拿着东西手却没握、两手在杆上打滑。有问题退出码为 1。`render.js` 出片前也会自动跑，不过就停；放大看过、确认是误报，才写 `LIMBS=理由` 放行 |
 
 用浏览器看：在 `films/` 起静态服务器，打开 `engine/index.html?film=demo&t=2.5`，加 `&play=1` 播放。`film` 是相对 `engine/` 的路径。
 
@@ -53,7 +53,13 @@ Pen 的抖动默认由坐标决定：**东西一动，坐标一变，线就每�
 - 手形 `t`：`rest open flat point fist grip hook pinch`。掌心 `palm`：`up down front back in out cam away offer`。握杆、握绳用 `grip`，再写杆的角度 `a`；两只手握同一根时加 `thumb: 1`。
 - 手默认五指全画。极小的人物想省线条，可写 `LOOK({ L: { fingers: 'auto' } })`：并拢的手指合成一块，张开时才分清。
 - 摊手、递东西用 `palm: 'offer'`：掌心朝上并斜向镜头，五根手指才错得开。用 `up` 会从侧面看过去，手指叠成一片。
+- **手里拿着东西，用 `TOOL` 和 `MOVE.use`**，不要自己在 `person()` 前后另画道具：
+  `person(p, x, y, h, 人, MOVE.use('hammer', .3, .66, 1.2), { fig: { tool: TOOL.hammer } })`
+  三个数是拳心的位置和杆的角度（身高为 1）。道具跟着手走，手掌、道具、手指自动分层，手按粗细张开。现有 `stick hammer broom umbrella cup pen bucket tray box`。
+  - 边走边拿：`{ base: MOVE.walk(q) }`。来回挥动：写 `thumb: 1`，免得中途换手势。
+  - 新道具照 `figures/tools.js` 写一项：拿法 `way`、哪只手 `hold`、粗细 `r`、画法 `draw`（原点在拳心，x 轴沿着杆）。画完用 `sheet.js` 的 `tools` 放大看。
+  - 按、推用 `MOVE.reach`；绳子这类连着别处的东西，仍按 `MOVE.pull` 自己画。
 - 骨长固定，关节有活动范围，都在 `figures/rig.js` 的 `B`、`LIM`。够不着时身体会稍微前倾、沉胯，再不够就停在半路，由 `limbs.js` 报错。**不要放宽 `LIM` 或拉长骨头来消除报错**，改站位或换姿势。
 - 确实要挡脸的动作（擦汗、捂嘴），在那只手上写 `face: 1`。
 - 动物在 `ANIMAL`，腿是另一套算法，`limbs.js` 查不到，要自己放大看。别的动物用同一套骨架自己写。
-- 看设定图：`node figures/sheet.js 输出.jpg looks|acts|hands|moves|walk|animals`。`hands` 看手形和掌心，`moves` 看过渡的中间几步。
+- 看设定图：`node figures/sheet.js 输出.jpg looks|acts|hands|tools|moves|walk|animals`。`hands` 看手形和掌心，`moves` 看过渡的中间几步。
