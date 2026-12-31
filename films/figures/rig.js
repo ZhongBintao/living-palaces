@@ -37,7 +37,7 @@ const RIG = (() => {
     if (h.loc) { let d = unit(add(add(mul(f, h.loc.d[0]), T0, h.loc.d[1]), N0, h.loc.d[2])); const fl = (h.bend || 0) * D; let n = unit(perp(add(mul(N0, cos(h.loc.r)), T0, sin(h.loc.r)), d)); const nd = add(mul(d, cos(fl)), n, sin(fl)); n = add(mul(n, cos(fl)), d, -sin(fl)); return { d: nd, n, t: right ? cross(nd, n) : cross(n, nd), T0, N0 }; }
     if (h.t === 'grip' || h.t === 'hook') { const bar = unit([cos(h.a || 0), sin(h.a || 0), h.az || 0]); let q = perp(f, bar); q = len(q) < .05 ? unit(perp(add([0, -1, 0], b.fw, .4), bar)) : unit(q); const th = ang(f, q), k = th < 1e-3 ? 1 : min(1, 42 * D / th), d = unit(add(mul(f, sin((1 - k) * th) / max(1e-4, sin(th)) || (1 - k)), q, sin(k * th) / max(1e-4, sin(th)) || k)); let best;
       for (const s of h.thumb ? [h.thumb] : [1, -1]) { const t = unit(perp(mul(bar, s), d)), n = right ? cross(t, d) : cross(d, t); let r = atan2(dot(n, T0), dot(n, N0)) / D; const over = max(0, lo - r, r - hi), c = abs(r + 5) + over * 4; if (!best || c < best.c) best = { c, t, n, over }; } if (best.over > 25) clip.push(['翻掌', best.over / 90]); return { d, t: best.t, n: best.n, T0, N0 }; }
-    const P = { up: b.up, down: mul(b.up, -1), front: b.fw, back: mul(b.fw, -1), in: mul(b.lat(i), -1), out: b.lat(i), cam: [0, 0, 1], away: [0, 0, -1] }, w = Array.isArray(h.palm) ? h.palm : P[h.palm]; let r = h.roll ?? (h.t === 'point' ? -45 : h.t === 'open' ? 10 : -12); if (w) r = atan2(dot(w, T0), dot(w, N0)) / D; const r1 = clamp(r, lo, hi); if (abs(r - r1) > 25 && !w) clip.push(['翻掌', abs(r - r1) / 90]);
+    const P = { /* 摊手、递东西：掌心朝上，再斜向镜头（近手斜背镜头），五根手指才错得开 */ offer: [0, .42, b.lat(i)[2] < 0 ? .9 : -.9], up: b.up, down: mul(b.up, -1), front: b.fw, back: mul(b.fw, -1), in: mul(b.lat(i), -1), out: b.lat(i), cam: [0, 0, 1], away: [0, 0, -1] }, w = Array.isArray(h.palm) ? h.palm : P[h.palm]; let r = h.roll ?? (h.t === 'point' ? -45 : h.t === 'open' ? 10 : -12); if (w) r = atan2(dot(w, T0), dot(w, N0)) / D; const r1 = clamp(r, lo, hi); if (abs(r - r1) > 25 && !w) clip.push(['翻掌', abs(r - r1) / 90]);
     let [n, t] = frame(r1); const a = clamp(h.bend || 0, ...LIM.wrist) * D, s = clamp(h.side || 0, ...LIM.side) * D; let d = add(mul(f, cos(a)), n, sin(a)); n = add(mul(n, cos(a)), f, -sin(a)); const d1 = add(mul(d, cos(s)), t, sin(s)); t = add(mul(t, cos(s)), d, -sin(s)); return { d: d1, t, n, T0, N0 }; }
 
   /* 肩胛：抬手时耸，前伸时送 */
@@ -66,7 +66,7 @@ const RIG = (() => {
   const SHAPE = {
     rest: { f: [[18, 24, 12], [24, 30, 16], [30, 34, 18], [34, 36, 20]], s: [2, 0, -1, -3], th: [[.045, .028, .014], [.066, .025, .02]] },
     open: { f: [[3, 7, 4], [0, 6, 4], [3, 7, 4], [7, 10, 5]], s: [14, 4, -6, -18], th: [[.04, .043, .006], [.056, .058, .009]] },
-    flat: { f: [[6, 10, 5], [7, 10, 6], [8, 12, 6], [11, 14, 8]], s: [2, 0, -1, -3], th: [[.043, .034, .009], [.064, .038, .013]] },
+    flat: { f: [[6, 10, 5], [7, 10, 6], [7, 9, 5], [6, 8, 4]], s: [9, 2, -6, -16], th: [[.043, .034, .009], [.064, .038, .013]] },
     point: { f: [[4, 4, 2], [72, 92, 45], [76, 94, 45], [78, 92, 45]], s: [0, 0, 0, 0], th: [[.044, .024, .02], [.057, .006, .03]] },
     fist: { f: [[78, 94, 45], [80, 96, 45], [80, 96, 45], [80, 94, 45]], s: [0, 0, 0, 0], th: [[.044, .026, .022], [.052, .006, .034]] },
     grip: { f: [[62, 78, 42], [64, 80, 42], [66, 80, 42], [68, 78, 42]], s: [1, 0, 0, -1], th: [[.042, .027, .02], [.05, .012, .037]] },

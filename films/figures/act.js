@@ -39,7 +39,7 @@ const kneel = (k, o = {}) => { const bd = { hip: [-.02 * k, lerp(.473, .252, k)]
 const cheer = (t, s = 0, k = 1) => { const b = abs(sin(t * 5 + s * 2)), bd = { hip: [0, .455 + .012 * b * k], lean: 0 }, w = 9 * cos(t * 10 + s); return mixP(stand(t, s), norm({ ...bd, feet: [[.07, .032], [-.07, .032]], hands: [J(0, 142 + 8 * b, 78, 42 - 14 * b, { body: bd, t: 'open', palm: 'front', side: w, via: 'side' }), J(1, 142 + 8 * b, 78, 42 - 14 * b, { body: bd, t: 'open', palm: 'front', side: -w, via: 'side' })] }), k); };
 const wave = (t, s = 0, k = 1) => { const u = t * 8 + s, bd = { lean: .02 }; return mixP(stand(t, s), norm({ ...bd, hands: [J(0, 98 + 3 * sin(u - .5), 62, 84 + 17 * sin(u), { body: bd, t: 'open', palm: 'cam', side: 13 * cos(u - .3) }), J(1, 3, 25, 18, { body: bd })] }), k); };
 /* 指、递、捧：手到 (x,y)。two 两只手一起（默认掌心朝上，托着）；够不着时身体会跟过去 */
-const reach = (x, y, k = 1, o = {}) => { const h = { t: o.t || 'flat', palm: o.palm ?? (o.t ? undefined : 'up'), a: o.a || 0, need: 1 }; return mixP(stand(0, o.s || 0), norm({ lean: o.lean ?? -.05, hands: [{ x, y, ...h }, o.two ? { x: x - .05, y: y - .025, ...h } : { ...J(1, 3, 25, 18) }] }), k); };
+const reach = (x, y, k = 1, o = {}) => { const h = { t: o.t || 'flat', palm: o.palm ?? (o.t ? undefined : 'offer'), a: o.a || 0, need: 1 }; return mixP(stand(0, o.s || 0), norm({ lean: o.lean ?? -.05, hands: [{ x, y, ...h }, o.two ? { x: x - .05, y: y - .025, ...h } : { ...J(1, 3, 25, 18) }] }), k); };
 const point = (k, o = {}) => reach(o.x ?? .37, o.y ?? .8, k, { t: 'point', lean: -.02, palm: 'down', ...o });
 /* 双手握一根杆（铲子、旗杆、扫帚）：杆过 (x,y)，角 a，两手相距 gap（近手在下） */
 const hold = (x, y, a, o = {}) => { const g = o.gap ?? .2; return norm({ lean: o.lean ?? 0, hip: o.hip || [0, .455], feet: o.feet || [[.09, .032], [-.08, .032]], tilt: o.tilt || 0, hands: [{ x: x + cos(a) * g / 2, y: y + sin(a) * g / 2, t: 'grip', a, thumb: 1 }, { x: x - cos(a) * g / 2, y: y - sin(a) * g / 2, t: 'grip', a, thumb: 1 }], ...o.o }); };
@@ -48,7 +48,7 @@ const pull = (k, a = .35, o = {}) => { const d = .055, x = .27 - .02 * k, y = .6
 /* 擦汗：手背抹过额头，肘抬在身侧，不挡脸 */
 const wipe = (t, k = 1) => mixP(stand(t), norm({ tilt: .1, lean: .04, hands: [J(0, 6, 25, 16), { x: .012 + .018 * sin(t * 6), y: .972, z: .1, el: 80, t: 'rest', palm: 'away', via: 'side', face: 1 }] }), k);
 /* 耸肩：肩耸起，上臂贴着身体，前臂往两边摊开，掌心朝上 */
-const shrug = k => mixP(stand(0), norm({ tilt: .12, nk: -.018 * k, hands: [0, 1].map(i => J(i, 14, 55, 80, { turn: i ? 72 : 48, shrug: 1, t: 'flat', palm: 'up' })) }), k);
+const shrug = k => mixP(stand(0), norm({ tilt: .12, nk: -.018 * k, hands: [0, 1].map(i => J(i, 14, 55, 80, { turn: i ? 72 : 48, shrug: 1, t: 'flat', palm: 'offer' })) }), k);
 /* 叉腰：手腕搭在胯上，肘朝外 */
 const hips = (t, s = 0) => stand(t, s, { hands: [{ x: .118, y: .515, z: .02, el: 60, t: 'rest', palm: 'back', bend: 20 }, { x: -.098, y: .52, z: .05, el: 60, t: 'rest', palm: 'back', bend: 20 }] });
 /* 眨眼：每 2.4–4.6 秒一次，约 0.13 秒；说话：张合的嘴 */

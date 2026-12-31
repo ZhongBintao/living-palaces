@@ -8,7 +8,7 @@
 | `render.js 输出.mp4 [镜头…]` | 出片。`P` 并行数，`SND` 音轨，`CRF`，`KEEP=1` 续渲，`SEG` 分段目录 |
 | `join.sh 输出.mp4 分段目录…` | 拼接分段 |
 | `check.js` / `jumps.js` | 查时间轴 / 查闪帧和突跳 |
-| `limbs.js [镜头,镜头…]` | **出片前必跑。**逐帧查人的四肢：够不着、超出关节范围、单帧突跳、手形瞬换、手掌突然翻面、胳膊挡脸。有问题退出码为 1 |
+| `limbs.js [镜头,镜头…]` | **出片前必跑。**逐帧查人的四肢：够不着、超出关节范围、单帧突跳、手形瞬换、手掌突然翻面、摊开的手指叠在一起、胳膊挡脸。有问题退出码为 1 |
 
 用浏览器看：在 `films/` 起静态服务器，打开 `engine/index.html?film=demo&t=2.5`，加 `&play=1` 播放。`film` 是相对 `engine/` 的路径。
 
@@ -47,11 +47,12 @@ Pen 的抖动默认由坐标决定：**东西一动，坐标一变，线就每�
 - **自己摆姿势，按关节角度写**，不要猜手的坐标：`MOVE.J(手, 上臂抬多少度, 朝哪边, 肘弯多少度, {body, turn, t, palm})`。手 0 远 1 近；朝向 0 正前、90 正侧、负数胸前；`turn` 前臂往外转为正；`body` 传同一个 `{hip, lean}`（`lean` 负数是前倾）。例：
   ```js
   const bd = { hip: [0, .473], lean: -.05 };
-  const m = MOVE.norm({ ...bd, hands: [MOVE.J(0, 60, 20, 40, { body: bd, t: 'flat', palm: 'up' }), MOVE.J(1, 5, 20, 18, { body: bd })] });
+  const m = MOVE.norm({ ...bd, hands: [MOVE.J(0, 60, 20, 40, { body: bd, t: 'flat', palm: 'offer' }), MOVE.J(1, 5, 20, 18, { body: bd })] });
   ```
 - 手要碰到东西时才写坐标 `{x, y, t}`，局部坐标 = ((X-x)/h*f, (Y-y)/h)。肘的位置由骨架算，不用管；要抬肘写 `el: 度数`。旧参数 `b`（肘朝向）已经不起作用。
-- 手形 `t`：`rest open flat point fist grip hook pinch`。掌心 `palm`：`up down front back in out cam away`。握杆、握绳用 `grip`，再写杆的角度 `a`；两只手握同一根时加 `thumb: 1`。
-- 手默认“自然藏指”（画法待作者最后选定）：骨架是五指，看得见几根画几根，并拢时合成一块、只留一两道短缝，张开和握拳时才一根根分清。要每根都描出来写 `LOOK({ L: { fingers: 5 } })`，三指加拇指写 `4`。
+- 手形 `t`：`rest open flat point fist grip hook pinch`。掌心 `palm`：`up down front back in out cam away offer`。握杆、握绳用 `grip`，再写杆的角度 `a`；两只手握同一根时加 `thumb: 1`。
+- 手默认五指全画。极小的人物想省线条，可写 `LOOK({ L: { fingers: 'auto' } })`：并拢的手指合成一块，张开时才分清。
+- 摊手、递东西用 `palm: 'offer'`：掌心朝上并斜向镜头，五根手指才错得开。用 `up` 会从侧面看过去，手指叠成一片。
 - 骨长固定，关节有活动范围，都在 `figures/rig.js` 的 `B`、`LIM`。够不着时身体会稍微前倾、沉胯，再不够就停在半路，由 `limbs.js` 报错。**不要放宽 `LIM` 或拉长骨头来消除报错**，改站位或换姿势。
 - 确实要挡脸的动作（擦汗、捂嘴），在那只手上写 `face: 1`。
 - 动物在 `ANIMAL`，腿是另一套算法，`limbs.js` 查不到，要自己放大看。别的动物用同一套骨架自己写。
