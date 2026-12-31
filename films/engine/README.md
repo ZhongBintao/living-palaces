@@ -8,6 +8,7 @@
 | `render.js 输出.mp4 [镜头…]` | 出片。`P` 并行数，`SND` 音轨，`CRF`，`KEEP=1` 续渲，`SEG` 分段目录 |
 | `join.sh 输出.mp4 分段目录…` | 拼接分段 |
 | `check.js` / `jumps.js` | 查时间轴 / 查闪帧和突跳 |
+| `limbs.js [镜头,镜头…]` | **出片前必跑。**逐帧查人的四肢：够不着、超出关节范围、单帧突跳、手形瞬换、手掌突然翻面、胳膊挡脸。有问题退出码为 1 |
 
 用浏览器看：在 `films/` 起静态服务器，打开 `engine/index.html?film=demo&t=2.5`，加 `&play=1` 播放。`film` 是相对 `engine/` 的路径。
 
@@ -43,6 +44,15 @@ Pen 的抖动默认由坐标决定：**东西一动，坐标一变，线就每�
 ## 人物和动物（`../figures/`）
 没有现成角色。人用 `LOOK({…})` 造，参数写在 `look.js` 开头。`person(p, x, y, 身高, 人, 动作, 选项)`，(x, y) 是脚底；选项有 `f` 朝向、`t` 自动眨眼、`T` 转头、`back:1`、`face:{eyes, mouth, brow}`、`shadow:false`。
 - 动作在 `MOVE`：`stand walk walkX run bow crouch kneel cheer wave reach point hold pull wipe shrug hips talk`，参数看 `act.js`；`MOVE.mix(A,B,k)` 过渡。走路用 `walkX(位移/身高)`，脚才不打滑。
-- 手脚由目标点驱动：自己写动作就返回 `{hands:[远手,近手], feet, hip, lean}`，手是 `{x, y, t:'grip|open|point'}`，局部坐标 = ((X-x)/h*f, (Y-y)/h)。
-- 动物在 `ANIMAL`，别的动物用同一套骨架自己写。
-- 看设定图：`node figures/sheet.js 输出.jpg looks|acts|walk|animals`。
+- **自己摆姿势，按关节角度写**，不要猜手的坐标：`MOVE.J(手, 上臂抬多少度, 朝哪边, 肘弯多少度, {body, turn, t, palm})`。手 0 远 1 近；朝向 0 正前、90 正侧、负数胸前；`turn` 前臂往外转为正；`body` 传同一个 `{hip, lean}`（`lean` 负数是前倾）。例：
+  ```js
+  const bd = { hip: [0, .473], lean: -.05 };
+  const m = MOVE.norm({ ...bd, hands: [MOVE.J(0, 60, 20, 40, { body: bd, t: 'flat', palm: 'up' }), MOVE.J(1, 5, 20, 18, { body: bd })] });
+  ```
+- 手要碰到东西时才写坐标 `{x, y, t}`，局部坐标 = ((X-x)/h*f, (Y-y)/h)。肘的位置由骨架算，不用管；要抬肘写 `el: 度数`。旧参数 `b`（肘朝向）已经不起作用。
+- 手形 `t`：`rest open flat point fist grip hook pinch`。掌心 `palm`：`up down front back in out cam away`。握杆、握绳用 `grip`，再写杆的角度 `a`；两只手握同一根时加 `thumb: 1`。
+- 手默认画三指加拇指。剧情要数手指、或特写需要写实时，在 `LOOK({ L: { fingers: 5 } })` 里改成五指。
+- 骨长固定，关节有活动范围，都在 `figures/rig.js` 的 `B`、`LIM`。够不着时身体会稍微前倾、沉胯，再不够就停在半路，由 `limbs.js` 报错。**不要放宽 `LIM` 或拉长骨头来消除报错**，改站位或换姿势。
+- 确实要挡脸的动作（擦汗、捂嘴），在那只手上写 `face: 1`。
+- 动物在 `ANIMAL`，腿是另一套算法，`limbs.js` 查不到，要自己放大看。别的动物用同一套骨架自己写。
+- 看设定图：`node figures/sheet.js 输出.jpg looks|acts|hands|moves|walk|animals`。`hands` 看手形和掌心，`moves` 看过渡的中间几步。

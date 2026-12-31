@@ -4,7 +4,7 @@
 
 - [`经验.md`](经验.md)：踩过的坑和质检清单，开工前读
 - [`engine/`](engine/README.md)：画面、字幕、渲染、检查，附最小示例 `demo/`
-- `figures/`：人和动物的画法，用法写在 `engine/README.md`
+- `figures/`：人和动物的画法，用法写在 `engine/README.md`。**画人之前必读** `经验.md` 的“人的四肢和手”
 - [`style/card.jpg`](style/card.jpg)：画风色卡，可以沿用也可以换
 - [`map/`](map/README.md)：地图科普短片：卫星底图、城市街道、找实景、中文旁白
 - [`audio/`](audio/README.md)：配音和混音，需要声音时再看
@@ -13,13 +13,21 @@
 需要 Node、Playwright、ffmpeg。先 `export NODE_PATH=$(npm root -g)`，在 `films/` 里运行。
 
 1. 照 `engine/demo/` 建影片文件夹。有旁白就先录，按实际句长锁定时间轴，再画。
-2. 逐个镜头写，边写边抽帧：
+2. 逐个镜头写，边写边抽帧。人的动作优先用 `MOVE`，要自己摆就按关节角度写，不要猜手的坐标：
 
 ```bash
 FILM=影片文件夹 node engine/still.js 看.jpg 3 400 1A@0 1A@50% 1A@end
 ```
 
-3. 用 `engine/check.js` 查时间轴，再出片：
+3. 查时间轴和四肢。`limbs.js` 报出的每一处都改掉，再出片：
+
+```bash
+FILM=影片文件夹 node engine/check.js
+```
+
+```bash
+FILM=影片文件夹 node engine/limbs.js
+```
 
 ```bash
 FILM=影片文件夹 SND=混音.wav P=2 node engine/render.js 成片.mp4
