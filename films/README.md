@@ -4,7 +4,7 @@
 
 - [`经验.md`](经验.md)：踩过的坑和质检清单，开工前读
 - [`engine/`](engine/README.md)：画面、字幕、渲染、检查，附最小示例 `demo/`
-- `figures/`：人和动物的画法，用法写在 `engine/README.md`。**画人之前必读** `经验.md` 的“人的四肢和手”
+- `figures/`：人和动物的画法，用法写在 `engine/README.md`。**画人之前必读** `经验.md` 的“人的四肢和手”，并打开对错对照图 [`style/limbs.jpg`](style/limbs.jpg)
 - [`style/card.jpg`](style/card.jpg)：画风色卡，可以沿用也可以换
 - [`map/`](map/README.md)：地图科普短片：卫星底图、城市街道、找实景、中文旁白
 - [`audio/`](audio/README.md)：配音和混音，需要声音时再看
@@ -19,7 +19,7 @@
 FILM=影片文件夹 node engine/still.js 看.jpg 3 400 1A@0 1A@50% 1A@end
 ```
 
-3. 查时间轴和四肢。`limbs.js` 报出的每一处都改掉，再出片：
+3. 查时间轴和四肢。`limbs.js` 报出的每一处都改掉，再出片。出片时会自动再查一遍四肢，不过就不出片：
 
 ```bash
 FILM=影片文件夹 node engine/check.js
